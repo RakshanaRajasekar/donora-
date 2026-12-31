@@ -12,7 +12,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Splash screen displays Donate Connect branding and transitions to Login',
+  testWidgets('Splash screen flows into Welcome guide and then Login screen',
       (tester) async {
     final store = DonoraStore();
     final auth = AuthService();
@@ -25,15 +25,33 @@ void main() {
     expect(find.byType(DonateConnectLogo), findsOneWidget);
     expect(find.text('DONATE CONNECT'), findsOneWidget);
     expect(find.text('Donora'), findsOneWidget);
-    expect(find.text('Track every gift. Amplify every cause.'), findsOneWidget);
-    expect(find.text('Verified Receipts'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pumpAndSettle();
 
+    // First-time users land on the Welcome guide.
+    expect(find.text('Welcome to Donora'), findsOneWidget);
+    expect(find.text('Donate Items'), findsOneWidget);
+    expect(find.text('Request Donations'), findsOneWidget);
+    expect(find.text('Strengthen Community'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Donate Items & Gifts'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Request Donations'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Support Your Community'), findsOneWidget);
+
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Sign In'), findsOneWidget);
-    expect(find.text('Create account'), findsOneWidget);
   });
 
   testWidgets('Login screen toggles cleanly between Email and Phone options',
@@ -44,7 +62,12 @@ void main() {
     await auth.initialize();
 
     await tester.pumpWidget(
-      DonoraApp(store: store, authService: auth, showSplash: false),
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -66,6 +89,7 @@ void main() {
         store: store,
         authService: auth,
         showSplash: false,
+        showWelcome: false,
         requireAuth: false,
       ),
     );
@@ -98,6 +122,7 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Theme Mode'), findsOneWidget);
+    expect(find.text('How Donora Works'), findsOneWidget);
     expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
   });
 }

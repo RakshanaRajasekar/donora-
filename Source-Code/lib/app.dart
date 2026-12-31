@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/constants.dart';
 import 'providers/donora_store.dart';
@@ -9,6 +10,7 @@ import 'screens/donations/donations_screen.dart';
 import 'screens/donors/donors_screen.dart';
 import 'screens/insights/insights_screen.dart';
 import 'screens/splash/splash_screen.dart';
+import 'screens/welcome/welcome_screen.dart';
 import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
@@ -18,12 +20,14 @@ class DonoraApp extends StatefulWidget {
     this.store,
     this.authService,
     this.showSplash = true,
+    this.showWelcome,
     this.requireAuth = true,
   });
 
   final DonoraStore? store;
   final AuthService? authService;
   final bool showSplash;
+  final bool? showWelcome;
   final bool requireAuth;
 
   @override
@@ -36,6 +40,8 @@ class _DonoraAppState extends State<DonoraApp> {
   late final bool _ownsStore;
   late final bool _ownsAuth;
   late bool _splashComplete;
+  bool _welcomeLoaded = false;
+  bool _welcomePending = false;
   int _selectedIndex = 0;
 
   @override
@@ -46,12 +52,36 @@ class _DonoraAppState extends State<DonoraApp> {
     _store = widget.store ?? DonoraStore();
     _auth = widget.authService ?? AuthService();
     _splashComplete = !widget.showSplash;
+
     if (!_store.initialized) {
       _store.initialize();
     }
     if (!_auth.initialized) {
       _auth.initialize();
     }
+    if (widget.showWelcome != null) {
+      _welcomePending = widget.showWelcome!;
+      _welcomeLoaded = true;
+    } else {
+      _loadWelcomeFlag();
+    }
+  }
+
+  Future<void> _loadWelcomeFlag() async {
+    final prefs = await SharedPreferences.getInstance();
+    final seen = prefs.getBool(DonoraConstants.storageKeyWelcomeSeen) ?? false;
+    if (!mounted) return;
+    setState(() {
+      _welcomePending = !seen;
+      _welcomeLoaded = true;
+    });
+  }
+
+  Future<void> _completeWelcome() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(DonoraConstants.storageKeyWelcomeSeen, true);
+    if (!mounted) return;
+    setState(() => _welcomePending = false);
   }
 
   @override
@@ -70,7 +100,7 @@ class _DonoraAppState extends State<DonoraApp> {
     return ListenableBuilder(
       listenable: Listenable.merge([_store, _auth]),
       builder: (context, _) {
-        final ready = _store.initialized && _auth.initialized;
+        final ready = _store.initialized && _auth.initialized && _welcomeLoaded;
         final isAllowed = !widget.requireAuth || _auth.isAuthenticated;
 
         Widget activeScreen;
@@ -81,6 +111,11 @@ class _DonoraAppState extends State<DonoraApp> {
             onFinished: () {
               if (mounted) setState(() => _splashComplete = true);
             },
+          );
+        } else if (_welcomePending) {
+          activeScreen = WelcomeScreen(
+            key: const ValueKey('donora_welcome'),
+            onGetStarted: _completeWelcome,
           );
         } else if (!isAllowed) {
           activeScreen = LoginScreen(
@@ -101,7 +136,7 @@ class _DonoraAppState extends State<DonoraApp> {
           darkTheme: AppTheme.dark,
           themeMode: _store.settings.themeMode,
           home: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 500),
+            duration: const Duration(milliseconds: 480),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeIn,
             child: activeScreen,

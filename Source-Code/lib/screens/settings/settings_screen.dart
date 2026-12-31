@@ -5,11 +5,13 @@ import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../core/validators.dart';
 import '../../providers/donora_store.dart';
+import '../../routes/app_routes.dart';
 import '../../services/auth_service.dart';
 import '../../services/export_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/password_strength_meter.dart';
 import '../../widgets/status_badge.dart';
+import '../welcome/welcome_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -230,6 +232,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Card(
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.menu_book_outlined),
+                      title: const Text('How Donora Works'),
+                      subtitle: const Text(
+                        'Replay the welcome guide for donating, requesting & community',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => AppRoutes.pushModal(
+                        context,
+                        WelcomeScreen(
+                          isReplay: true,
+                          onGetStarted: () => Navigator.of(context).pop(),
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.table_chart_outlined),
                       title: const Text('Copy CSV Ledger'),

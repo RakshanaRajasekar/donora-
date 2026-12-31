@@ -302,4 +302,34 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Connections page lets donors and receivers accept or reject requests',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Connections'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Connections'), findsOneWidget);
+    expect(find.text('Accept'), findsWidgets);
+    expect(find.text('Reject'), findsWidgets);
+
+    await tester.tap(find.text('Accept').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Accepted'), findsWidgets);
+  });
 }

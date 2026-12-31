@@ -14,6 +14,7 @@ import '../../widgets/progress_bar.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/status_badge.dart';
 import '../campaigns/campaign_detail_screen.dart';
+import '../connections/connections_screen.dart';
 import '../discovery/donation_discovery_screen.dart';
 import '../donations/donation_detail_screen.dart';
 import '../donations/donation_form_screen.dart';
@@ -148,6 +149,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                tooltip: 'Connections',
+                onPressed: () => AppRoutes.push(
+                  context,
+                  ConnectionsScreen(
+                    store: store,
+                    currentUserName: userName,
+                  ),
+                ),
+                icon: const Icon(Icons.handshake_outlined),
               ),
               IconButton(
                 tooltip: 'Search Everything',

@@ -271,4 +271,35 @@ void main() {
     expect(find.text('Indiranagar, Bengaluru · Near Metro Gate 2'), findsOneWidget);
     expect(find.text('Ananya Sharma'), findsOneWidget);
   });
+
+  testWidgets('Community donation requests page lists all requests with details and locations',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Requests (3)'), 250);
+    await tester.tap(find.text('Requests (3)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Donation Requests'), findsOneWidget);
+    expect(find.text('Units Needed'), findsOneWidget);
+    expect(find.text('Dry Ration Kits for 15 Families'), findsOneWidget);
+    expect(
+      find.text('Mylapore, Chennai · Near Community Shelter Hall'),
+      findsOneWidget,
+    );
+  });
 }

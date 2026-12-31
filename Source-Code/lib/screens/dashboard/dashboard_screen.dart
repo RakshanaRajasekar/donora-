@@ -19,6 +19,7 @@ import '../connections/connections_screen.dart';
 import '../discovery/donation_discovery_screen.dart';
 import '../donations/donation_detail_screen.dart';
 import '../donations/donation_form_screen.dart';
+import '../map/nearby_map_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../posts/donation_post_screen.dart';
 import '../posts/donation_posts_feed_screen.dart';
@@ -153,6 +154,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                tooltip: 'Nearby Map',
+                onPressed: () => AppRoutes.push(
+                  context,
+                  const NearbyMapScreen(),
+                ),
+                icon: const Icon(Icons.map_outlined),
               ),
               IconButton(
                 tooltip: 'Community',

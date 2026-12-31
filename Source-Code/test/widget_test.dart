@@ -492,4 +492,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Joined'), findsWidgets);
   });
+
+  testWidgets('Nearby map screen shows donors, receivers, and donation locations',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Nearby Map'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nearby Map'), findsOneWidget);
+    expect(find.text('Google Maps Ready'), findsOneWidget);
+    expect(find.text('Donors'), findsWidgets);
+    expect(find.text('Receivers'), findsOneWidget);
+    expect(find.text('Locations'), findsOneWidget);
+    expect(find.text('Copy Google Maps Directions Link'), findsOneWidget);
+  });
 }

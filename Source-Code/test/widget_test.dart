@@ -197,4 +197,43 @@ void main() {
     expect(find.byKey(const ValueKey('request_location_field')), findsOneWidget);
     expect(find.text('Urgency Level'), findsOneWidget);
   });
+
+  testWidgets('Global search finds guides, requests, available donations, categories, and members',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Search Everything'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('global_search_input')), findsOneWidget);
+    expect(find.text('Guides'), findsOneWidget);
+    expect(find.text('Requests'), findsOneWidget);
+    expect(find.text('Available'), findsOneWidget);
+    expect(find.text('Categories'), findsOneWidget);
+    expect(find.text('Members'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('global_search_input')),
+      'food',
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('How to Donate Food Safely'), findsOneWidget);
+    expect(find.text('Donation Guides'), findsOneWidget);
+    expect(find.text('Available Donations'), findsOneWidget);
+  });
 }

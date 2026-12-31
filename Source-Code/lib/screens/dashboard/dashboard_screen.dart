@@ -21,6 +21,7 @@ import '../posts/donation_posts_feed_screen.dart';
 import '../project/project_details_screen.dart';
 import '../requests/donation_request_screen.dart';
 import '../requests/donation_requests_feed_screen.dart';
+import '../search/global_search_screen.dart';
 import '../settings/settings_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -148,6 +149,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               IconButton(
+                tooltip: 'Search Everything',
+                onPressed: () => AppRoutes.push(
+                  context,
+                  GlobalSearchScreen(
+                    store: store,
+                    initialQuery: _searchController.text.trim(),
+                    userName: userName,
+                  ),
+                ),
+                icon: const Icon(Icons.search_rounded),
+              ),
+              IconButton(
                 tooltip: 'Project Details',
                 onPressed: () => AppRoutes.push(
                   context,
@@ -176,17 +189,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
             controller: _searchController,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Search categories, donation requests, or donors...',
+              hintText: 'Search guides, requests, donations, categories, members...',
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: _searchController.text.isEmpty
-                  ? (_selectedCategory != null
-                      ? IconButton(
-                          tooltip: 'Clear category filter',
-                          icon: const Icon(Icons.filter_alt_off_outlined),
-                          onPressed: () =>
-                              setState(() => _selectedCategory = null),
-                        )
-                      : null)
+                  ? IconButton(
+                      tooltip: 'Open full search',
+                      icon: const Icon(Icons.tune_rounded),
+                      onPressed: () => AppRoutes.push(
+                        context,
+                        GlobalSearchScreen(
+                          store: store,
+                          userName: userName,
+                        ),
+                      ),
+                    )
                   : IconButton(
                       tooltip: 'Clear search',
                       icon: const Icon(Icons.close_rounded),

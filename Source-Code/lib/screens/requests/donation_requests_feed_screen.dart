@@ -152,6 +152,10 @@ class _DonationRequestsFeedScreenState
                 ),
               ),
               const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: _RequestsSummaryBanner(requests: filtered),
+              ),
               Expanded(
                 child: filtered.isEmpty
                     ? EmptyStateView(
@@ -177,6 +181,10 @@ class _DonationRequestsFeedScreenState
                           final request = filtered[index];
                           return _RequestCard(
                             request: request,
+                            onTap: () => _showRequestDetailSheet(
+                              context,
+                              request,
+                            ),
                             onFulfill: () =>
                                 _showFulfillDialog(context, request),
                             onEdit: () => AppRoutes.pushModal(
@@ -196,6 +204,133 @@ class _DonationRequestsFeedScreenState
           ),
         );
       },
+    );
+  }
+
+  void _showRequestDetailSheet(
+    BuildContext context,
+    DonationRequest request,
+  ) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final statusColor = switch (request.status) {
+      DonationRequestStatus.open => AppTheme.accentSlate,
+      DonationRequestStatus.partiallyFulfilled => AppTheme.warning,
+      DonationRequestStatus.fulfilled => AppTheme.success,
+    };
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  StatusBadge(
+                    label: request.category.label,
+                    color: request.category.color,
+                    icon: request.category.icon,
+                  ),
+                  StatusBadge(
+                    label: request.urgency.label,
+                    color: request.urgency.color,
+                  ),
+                  StatusBadge(label: request.status.label, color: statusColor),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                request.title,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                request.description,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${request.fulfilledQuantity} of ${request.quantity} ${request.unit} fulfilled',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    DonoraFormatters.percent(request.progress),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: statusColor,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              DonoraProgressBar(
+                value: request.progress,
+                color: statusColor,
+                height: 8,
+              ),
+              const Divider(height: 24),
+              _InfoMeta(
+                icon: Icons.location_on_outlined,
+                label: request.landmark.isNotEmpty
+                    ? '${request.location} · ${request.landmark}'
+                    : request.location,
+              ),
+              const SizedBox(height: 8),
+              _InfoMeta(
+                icon: Icons.event_outlined,
+                label:
+                    'Needed by ${DonoraFormatters.shortDate(request.neededBy)} (${DonoraFormatters.daysRemaining(request.neededBy)})',
+              ),
+              const SizedBox(height: 8),
+              _InfoMeta(
+                icon: Icons.person_outline,
+                label: 'Requested by ${request.requesterName}',
+              ),
+              if (request.contactPhone.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _InfoMeta(
+                  icon: Icons.phone_outlined,
+                  label: request.contactPhone,
+                ),
+              ],
+              if (request.status != DonationRequestStatus.fulfilled) ...[
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(sheetContext).pop();
+                      _showFulfillDialog(context, request);
+                    },
+                    icon: const Icon(Icons.volunteer_activism_outlined),
+                    label: Text(
+                      'Help Fulfill (${request.remainingQuantity} ${request.unit} left)',
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -282,15 +417,100 @@ class _DonationRequestsFeedScreenState
   }
 }
 
+class _RequestsSummaryBanner extends StatelessWidget {
+  const _RequestsSummaryBanner({required this.requests});
+
+  final List<DonationRequest> requests;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final openCount = requests
+        .where((r) => r.status != DonationRequestStatus.fulfilled)
+        .length;
+    final urgentCount = requests
+        .where(
+          (r) =>
+              r.status != DonationRequestStatus.fulfilled &&
+              (r.urgency == RequestUrgency.high ||
+                  r.urgency == RequestUrgency.critical),
+        )
+        .length;
+    final remainingTotal =
+        requests.fold<int>(0, (sum, r) => sum + r.remainingQuantity);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: colors.primary.withValues(alpha: 0.18),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _SummaryMetric(label: 'Open', value: '$openCount'),
+          _SummaryMetric(
+            label: 'Urgent',
+            value: '$urgentCount',
+            valueColor: AppTheme.danger,
+          ),
+          _SummaryMetric(label: 'Units Needed', value: '$remainingTotal'),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryMetric extends StatelessWidget {
+  const _SummaryMetric({
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: valueColor ?? theme.colorScheme.primary,
+          ),
+        ),
+        Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _RequestCard extends StatelessWidget {
   const _RequestCard({
     required this.request,
+    required this.onTap,
     required this.onFulfill,
     required this.onEdit,
     required this.onDelete,
   });
 
   final DonationRequest request;
+  final VoidCallback onTap;
   final VoidCallback onFulfill;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -306,9 +526,12 @@ class _RequestCard extends StatelessWidget {
     };
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -422,6 +645,7 @@ class _RequestCard extends StatelessWidget {
               ),
             ],
           ],
+        ),
         ),
       ),
     );

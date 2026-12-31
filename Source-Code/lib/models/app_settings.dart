@@ -8,6 +8,9 @@ class AppSettings {
     this.currencyCode = 'USD',
     this.monthlyGoal = 10000,
     this.themeMode = ThemeMode.system,
+    this.projectAmountPaid = 0,
+    this.projectPaymentStatus = 'Free / Academic',
+    this.projectPaymentNote = '',
   });
 
   final String organizationName;
@@ -16,6 +19,9 @@ class AppSettings {
   final String currencyCode;
   final double monthlyGoal;
   final ThemeMode themeMode;
+  final double projectAmountPaid;
+  final String projectPaymentStatus;
+  final String projectPaymentNote;
 
   AppSettings copyWith({
     String? organizationName,
@@ -24,6 +30,9 @@ class AppSettings {
     String? currencyCode,
     double? monthlyGoal,
     ThemeMode? themeMode,
+    double? projectAmountPaid,
+    String? projectPaymentStatus,
+    String? projectPaymentNote,
   }) {
     return AppSettings(
       organizationName: organizationName ?? this.organizationName,
@@ -32,6 +41,9 @@ class AppSettings {
       currencyCode: currencyCode ?? this.currencyCode,
       monthlyGoal: monthlyGoal ?? this.monthlyGoal,
       themeMode: themeMode ?? this.themeMode,
+      projectAmountPaid: projectAmountPaid ?? this.projectAmountPaid,
+      projectPaymentStatus: projectPaymentStatus ?? this.projectPaymentStatus,
+      projectPaymentNote: projectPaymentNote ?? this.projectPaymentNote,
     );
   }
 
@@ -42,6 +54,9 @@ class AppSettings {
         'currencyCode': currencyCode,
         'monthlyGoal': monthlyGoal,
         'themeMode': themeMode.name,
+        'projectAmountPaid': projectAmountPaid,
+        'projectPaymentStatus': projectPaymentStatus,
+        'projectPaymentNote': projectPaymentNote,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -57,6 +72,10 @@ class AppSettings {
       currencyCode: (json['currencyCode'] as String?) ?? 'USD',
       monthlyGoal: (json['monthlyGoal'] as num?)?.toDouble() ?? 10000,
       themeMode: mode,
+      projectAmountPaid: (json['projectAmountPaid'] as num?)?.toDouble() ?? 0,
+      projectPaymentStatus:
+          (json['projectPaymentStatus'] as String?) ?? 'Free / Academic',
+      projectPaymentNote: (json['projectPaymentNote'] as String?) ?? '',
     );
   }
 }

@@ -276,4 +276,23 @@ void main() {
     final updated = reloaded.trackings.firstWhere((t) => t.id == firstId);
     expect(updated.status, TrackingStatus.completed);
   });
+
+  test('DonoraStore manages and persists real-time notifications', () async {
+    final store = DonoraStore();
+    await store.initialize();
+    final initialUnread = store.unreadNotificationCount;
+    expect(initialUnread, greaterThan(0));
+
+    await store.addNotification(
+      type: NotificationType.message,
+      title: 'New Message',
+      body: 'Pickup confirmed for 5 PM.',
+    );
+    expect(store.unreadNotificationCount, initialUnread + 1);
+
+    await store.markAllNotificationsRead();
+    final reloaded = DonoraStore();
+    await reloaded.initialize();
+    expect(reloaded.unreadNotificationCount, 0);
+  });
 }

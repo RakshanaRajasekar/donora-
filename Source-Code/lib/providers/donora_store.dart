@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../models/app_notification.dart';
 import '../models/app_settings.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
@@ -48,6 +49,7 @@ class DonoraStore extends ChangeNotifier {
   List<DonationConnection> _connections = [];
   List<ChatMessage> _messages = [];
   List<DonationTracking> _trackings = [];
+  List<AppNotification> _notifications = [];
   AppSettings _settings = const AppSettings();
   bool _initialized = false;
   bool _isLoading = false;
@@ -108,6 +110,15 @@ class DonoraStore extends ChangeNotifier {
     return List.unmodifiable(copy);
   }
 
+  List<AppNotification> get notifications {
+    final copy = List<AppNotification>.from(_notifications);
+    copy.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List.unmodifiable(copy);
+  }
+
+  int get unreadNotificationCount =>
+      _notifications.where((n) => !n.isRead).length;
+
   Map<String, Donor> get donorsById => {
         for (final donor in _donors) donor.id: donor,
       };
@@ -141,6 +152,9 @@ class DonoraStore extends ChangeNotifier {
       _trackings = snapshot.hasStoredTrackings
           ? snapshot.trackings
           : SeedData.trackings();
+      _notifications = snapshot.hasStoredNotifications
+          ? snapshot.notifications
+          : SeedData.notifications();
       _settings = snapshot.settings;
       if (!snapshot.hasStoredPosts) {
         await _storage.saveDonationPosts(_donationPosts);
@@ -157,6 +171,9 @@ class DonoraStore extends ChangeNotifier {
       if (!snapshot.hasStoredTrackings) {
         await _storage.saveTrackings(_trackings);
       }
+      if (!snapshot.hasStoredNotifications) {
+        await _storage.saveNotifications(_notifications);
+      }
     } else {
       _donors = SeedData.donors();
       _campaigns = SeedData.campaigns();
@@ -166,6 +183,7 @@ class DonoraStore extends ChangeNotifier {
       _connections = SeedData.connections();
       _messages = SeedData.chatMessages();
       _trackings = SeedData.trackings();
+      _notifications = SeedData.notifications();
       _settings = snapshot.settings;
       await _storage.saveAll(
         donors: _donors,
@@ -176,6 +194,7 @@ class DonoraStore extends ChangeNotifier {
         connections: _connections,
         messages: _messages,
         trackings: _trackings,
+        notifications: _notifications,
         settings: _settings,
       );
     }
@@ -729,6 +748,47 @@ class DonoraStore extends ChangeNotifier {
     ];
     notifyListeners();
     await _storage.saveTrackings(_trackings);
+  }
+
+  Future<void> addNotification({
+    required NotificationType type,
+    required String title,
+    required String body,
+  }) async {
+    final item = AppNotification(
+      id: IdGenerator.nextId('notif'),
+      type: type,
+      title: title,
+      body: body,
+      createdAt: DateTime.now(),
+      isRead: false,
+    );
+    _notifications = [item, ..._notifications];
+    notifyListeners();
+    await _storage.saveNotifications(_notifications);
+  }
+
+  Future<void> markNotificationRead(String id) async {
+    _notifications = [
+      for (final n in _notifications)
+        n.id == id ? n.copyWith(isRead: true) : n,
+    ];
+    notifyListeners();
+    await _storage.saveNotifications(_notifications);
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    _notifications = [
+      for (final n in _notifications) n.copyWith(isRead: true),
+    ];
+    notifyListeners();
+    await _storage.saveNotifications(_notifications);
+  }
+
+  Future<void> deleteNotification(String id) async {
+    _notifications = _notifications.where((n) => n.id != id).toList();
+    notifyListeners();
+    await _storage.saveNotifications(_notifications);
   }
 
   Future<void> updateSettings(AppSettings updated) async {

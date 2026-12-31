@@ -1,6 +1,7 @@
 import '../core/constants.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
+import '../models/app_notification.dart';
 import '../models/chat_message.dart';
 import '../models/donation_connection.dart';
 import '../models/donation_tracking.dart';
@@ -584,6 +585,52 @@ abstract final class SeedData {
         status: TrackingStatus.cancelled,
         updatedAt: base.subtract(const Duration(days: 3)),
         notes: 'Cancelled due to duplicate fulfillment.',
+      ),
+    ];
+  }
+
+  static List<AppNotification> notifications({DateTime? now}) {
+    final base = now ?? DateTime.now();
+    return [
+      AppNotification(
+        id: 'notif_1',
+        type: NotificationType.newDonation,
+        title: 'New Donation Posted',
+        body: 'Ananya Sharma posted 20 packets of Fresh Rice & Lentil Grocery Packs.',
+        createdAt: base.subtract(const Duration(minutes: 25)),
+        isRead: false,
+      ),
+      AppNotification(
+        id: 'notif_2',
+        type: NotificationType.donationRequest,
+        title: 'Urgent Donation Request',
+        body: 'Harbor Relief Volunteers requested 15 Dry Ration Kits in Chennai.',
+        createdAt: base.subtract(const Duration(hours: 2)),
+        isRead: false,
+      ),
+      AppNotification(
+        id: 'notif_3',
+        type: NotificationType.acceptedRequest,
+        title: 'Request Accepted',
+        body: 'Meera Nair accepted the connection for Warm Jackets & Blankets Bundle.',
+        createdAt: base.subtract(const Duration(hours: 5)),
+        isRead: false,
+      ),
+      AppNotification(
+        id: 'notif_4',
+        type: NotificationType.message,
+        title: 'New Message',
+        body: 'Harbor Relief Volunteers: "Are 10 packs still available?"',
+        createdAt: base.subtract(const Duration(hours: 6)),
+        isRead: true,
+      ),
+      AppNotification(
+        id: 'notif_5',
+        type: NotificationType.statusUpdate,
+        title: 'Tracking Status Updated',
+        body: 'TRK-2026-101 is now In Progress — volunteer en route.',
+        createdAt: base.subtract(const Duration(hours: 8)),
+        isRead: true,
       ),
     ];
   }

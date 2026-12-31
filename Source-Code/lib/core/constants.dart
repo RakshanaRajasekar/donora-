@@ -17,6 +17,28 @@ abstract final class DonoraConstants {
   static const String storageKeyConnections = 'donora_connections_v1';
   static const String storageKeyMessages = 'donora_chat_messages_v1';
   static const String storageKeyTrackings = 'donora_trackings_v1';
+  static const String storageKeyNotifications = 'donora_notifications_v1';
+}
+
+enum NotificationType {
+  newDonation('New Donation', Color(0xFF0E7C66), Icons.volunteer_activism_outlined),
+  donationRequest('Donation Request', Color(0xFFD9772B), Icons.campaign_outlined),
+  acceptedRequest('Accepted Request', Color(0xFF1F8A5B), Icons.check_circle_outline),
+  message('Message', Color(0xFF2C6E9B), Icons.chat_bubble_outline_rounded),
+  statusUpdate('Status Update', Color(0xFF6B5B95), Icons.local_shipping_outlined);
+
+  const NotificationType(this.label, this.color, this.icon);
+
+  final String label;
+  final Color color;
+  final IconData icon;
+
+  static NotificationType fromName(String? value) {
+    return NotificationType.values.firstWhere(
+      (item) => item.name == value,
+      orElse: () => NotificationType.statusUpdate,
+    );
+  }
 }
 
 enum TrackingStatus {

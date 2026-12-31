@@ -11,6 +11,7 @@ abstract final class DonoraConstants {
   static const String storageKeySettings = 'donora_settings_v1';
   static const String storageKeyUsers = 'donora_users_v1';
   static const String storageKeySession = 'donora_session_v1';
+  static const String storageKeyWelcomeSeen = 'donora_has_seen_welcome_v1';
 }
 
 enum AuthMethod {

@@ -137,4 +137,32 @@ void main() {
     expect(find.text('Application Outcome & Use'), findsOneWidget);
     expect(find.text('Amount Paid'), findsOneWidget);
   });
+
+  testWidgets('Donation posting page renders photo upload, description, quantity, and location',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Post Donation Items'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Post Donation'), findsOneWidget);
+    expect(find.text('Upload Photo'), findsOneWidget);
+    expect(find.byKey(const ValueKey('post_description_field')), findsOneWidget);
+    expect(find.byKey(const ValueKey('post_quantity_field')), findsOneWidget);
+    expect(find.byKey(const ValueKey('post_location_field')), findsOneWidget);
+  });
 }

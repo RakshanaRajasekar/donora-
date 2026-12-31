@@ -17,6 +17,8 @@ import '../campaigns/campaign_detail_screen.dart';
 import '../campaigns/campaign_form_screen.dart';
 import '../donations/donation_detail_screen.dart';
 import '../donations/donation_form_screen.dart';
+import '../posts/donation_post_screen.dart';
+import '../posts/donation_posts_feed_screen.dart';
 import '../project/project_details_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -341,7 +343,71 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
+
+          // Quick Post Item Banner
+          Card(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => AppRoutes.pushModal(
+                context,
+                DonationPostScreen(
+                  store: store,
+                  postedByName: userName,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        Icons.add_a_photo_outlined,
+                        color: colors.primary,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Post Donation Items',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            'Upload photos, quantity & pickup location',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => AppRoutes.push(
+                        context,
+                        DonationPostsFeedScreen(
+                          store: store,
+                          postedByName: userName,
+                        ),
+                      ),
+                      child: Text('Feed (${store.donationPosts.length})'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
 
           // Donation Categories Strip
           _SectionHeader(

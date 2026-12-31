@@ -6,6 +6,7 @@ import '../../providers/donora_store.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/donation_tile.dart';
 import '../../widgets/empty_state_view.dart';
+import '../posts/donation_posts_feed_screen.dart';
 import 'donation_detail_screen.dart';
 import 'donation_form_screen.dart';
 
@@ -68,6 +69,14 @@ class _DonationsScreenState extends State<DonationsScreen> {
       appBar: AppBar(
         title: const Text('Donations'),
         actions: [
+          IconButton(
+            tooltip: 'Donation Posts',
+            onPressed: () => AppRoutes.push(
+              context,
+              DonationPostsFeedScreen(store: store),
+            ),
+            icon: const Icon(Icons.add_a_photo_outlined),
+          ),
           PopupMenuButton<PaymentMethod?>(
             tooltip: 'Filter by payment method',
             icon: Icon(

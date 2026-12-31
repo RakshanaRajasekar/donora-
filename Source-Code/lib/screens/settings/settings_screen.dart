@@ -11,6 +11,7 @@ import '../../services/export_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/password_strength_meter.dart';
 import '../../widgets/status_badge.dart';
+import '../admin/admin_dashboard_screen.dart';
 import '../project/project_details_screen.dart';
 import '../welcome/welcome_screen.dart';
 
@@ -233,6 +234,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Card(
                 child: Column(
                   children: [
+                    ListTile(
+                      leading: const Icon(Icons.admin_panel_settings_outlined),
+                      title: const Text('Admin Dashboard'),
+                      subtitle: const Text(
+                        'Manage users, donations, requests, complaints & activities',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => AppRoutes.push(
+                        context,
+                        AdminDashboardScreen(
+                          store: store,
+                          authService: widget.authService,
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1),
                     ListTile(
                       leading: const Icon(Icons.info_outline_rounded),
                       title: const Text('Project Details'),

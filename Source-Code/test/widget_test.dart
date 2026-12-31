@@ -521,4 +521,36 @@ void main() {
     expect(find.text('Locations'), findsOneWidget);
     expect(find.text('Copy Google Maps Directions Link'), findsOneWidget);
   });
+
+  testWidgets('Admin dashboard displays Users, Donations, Requests, Complaints, and Activities',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Admin Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Admin Dashboard'), findsOneWidget);
+    expect(find.text('Users'), findsWidgets);
+    expect(find.text('Donations'), findsWidgets);
+    expect(find.text('Requests'), findsWidgets);
+    expect(find.text('Complaints'), findsWidgets);
+    expect(find.text('Activities'), findsOneWidget);
+  });
 }

@@ -373,6 +373,54 @@ class AuthService extends ChangeNotifier {
     );
   }
 
+  Future<AuthResult> updateProfile({
+    required String fullName,
+    required String email,
+    required String phone,
+    int? avatarHex,
+    String? photoBase64,
+  }) async {
+    final user = _currentUser;
+    if (user == null) {
+      return const AuthResult(success: false, message: 'Not signed in.');
+    }
+
+    final cleanName = fullName.trim();
+    if (cleanName.isEmpty) {
+      return const AuthResult(
+        success: false,
+        message: 'Full name is required.',
+      );
+    }
+    final emailErr = DonoraValidators.email(email, required: true);
+    if (emailErr != null) {
+      return AuthResult(success: false, message: emailErr);
+    }
+    final phoneErr = DonoraValidators.phone(phone, required: true);
+    if (phoneErr != null) {
+      return AuthResult(success: false, message: phoneErr);
+    }
+
+    final updated = user.copyWith(
+      fullName: cleanName,
+      email: DonoraValidators.normalizeEmail(email),
+      phone: phone.trim(),
+      avatarHex: avatarHex ?? user.avatarHex,
+      photoBase64: photoBase64 ?? user.photoBase64,
+    );
+    _users = [
+      for (final u in _users) u.id == updated.id ? updated : u,
+    ];
+    _currentUser = updated;
+    await _saveUsers();
+    notifyListeners();
+    return AuthResult(
+      success: true,
+      user: updated,
+      message: 'Profile updated successfully.',
+    );
+  }
+
   Future<void> signOut() async {
     _currentUser = null;
     _activeSessionToken = null;

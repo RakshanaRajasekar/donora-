@@ -9,6 +9,8 @@ class UserAccount {
     required this.hashIterations,
     required this.createdAt,
     this.isVerified = false,
+    this.avatarHex = 0xFF0E7C66,
+    this.photoBase64,
   });
 
   final String id;
@@ -20,6 +22,8 @@ class UserAccount {
   final int hashIterations;
   final DateTime createdAt;
   final bool isVerified;
+  final int avatarHex;
+  final String? photoBase64;
 
   UserAccount copyWith({
     String? id,
@@ -31,6 +35,8 @@ class UserAccount {
     int? hashIterations,
     DateTime? createdAt,
     bool? isVerified,
+    int? avatarHex,
+    String? photoBase64,
   }) {
     return UserAccount(
       id: id ?? this.id,
@@ -42,6 +48,8 @@ class UserAccount {
       hashIterations: hashIterations ?? this.hashIterations,
       createdAt: createdAt ?? this.createdAt,
       isVerified: isVerified ?? this.isVerified,
+      avatarHex: avatarHex ?? this.avatarHex,
+      photoBase64: photoBase64 ?? this.photoBase64,
     );
   }
 
@@ -55,6 +63,8 @@ class UserAccount {
         'hashIterations': hashIterations,
         'createdAt': createdAt.toIso8601String(),
         'isVerified': isVerified,
+        'avatarHex': avatarHex,
+        'photoBase64': photoBase64,
       };
 
   factory UserAccount.fromJson(Map<String, dynamic> json) => UserAccount(
@@ -68,5 +78,7 @@ class UserAccount {
         createdAt: DateTime.tryParse((json['createdAt'] as String?) ?? '') ??
             DateTime.now(),
         isVerified: (json['isVerified'] as bool?) ?? false,
+        avatarHex: (json['avatarHex'] as num?)?.toInt() ?? 0xFF0E7C66,
+        photoBase64: json['photoBase64'] as String?,
       );
 }

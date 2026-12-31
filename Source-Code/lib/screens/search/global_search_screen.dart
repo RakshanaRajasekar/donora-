@@ -28,6 +28,64 @@ enum SearchScope {
   final String label;
 }
 
+enum DateRangeFilter {
+  any('Any time'),
+  today('Today'),
+  last7Days('Last 7 days'),
+  last30Days('Last 30 days');
+
+  const DateRangeFilter(this.label);
+
+  final String label;
+
+  bool matches(DateTime date, {DateTime? now}) {
+    if (this == DateRangeFilter.any) return true;
+    final current = now ?? DateTime.now();
+    final diffDays = DateTime(current.year, current.month, current.day)
+        .difference(DateTime(date.year, date.month, date.day))
+        .inDays;
+    return switch (this) {
+      DateRangeFilter.any => true,
+      DateRangeFilter.today => diffDays <= 0,
+      DateRangeFilter.last7Days => diffDays <= 7,
+      DateRangeFilter.last30Days => diffDays <= 30,
+    };
+  }
+}
+
+enum AvailabilityFilter {
+  all('All statuses'),
+  availableOnly('Available / Open'),
+  inProgress('Claimed / Partial'),
+  completed('Completed / Fulfilled');
+
+  const AvailabilityFilter(this.label);
+
+  final String label;
+
+  bool matchesPost(DonationPostStatus status) {
+    return switch (this) {
+      AvailabilityFilter.all => true,
+      AvailabilityFilter.availableOnly =>
+        status == DonationPostStatus.available,
+      AvailabilityFilter.inProgress => status == DonationPostStatus.claimed,
+      AvailabilityFilter.completed => status == DonationPostStatus.completed,
+    };
+  }
+
+  bool matchesRequest(DonationRequestStatus status) {
+    return switch (this) {
+      AvailabilityFilter.all => true,
+      AvailabilityFilter.availableOnly =>
+        status == DonationRequestStatus.open,
+      AvailabilityFilter.inProgress =>
+        status == DonationRequestStatus.partiallyFulfilled,
+      AvailabilityFilter.completed =>
+        status == DonationRequestStatus.fulfilled,
+    };
+  }
+}
+
 class GlobalSearchScreen extends StatefulWidget {
   const GlobalSearchScreen({
     super.key,
@@ -47,6 +105,10 @@ class GlobalSearchScreen extends StatefulWidget {
 class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   late final TextEditingController _controller;
   SearchScope _scope = SearchScope.all;
+  CampaignCategory? _categoryFilter;
+  String? _locationFilter;
+  DateRangeFilter _dateFilter = DateRangeFilter.any;
+  AvailabilityFilter _availabilityFilter = AvailabilityFilter.all;
 
   static const List<String> _suggestions = [
     'food',
@@ -56,6 +118,39 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     'urgent',
     'guide',
   ];
+
+  int get _activeFilterCount {
+    var count = 0;
+    if (_categoryFilter != null) count++;
+    if (_locationFilter != null && _locationFilter!.trim().isNotEmpty) count++;
+    if (_dateFilter != DateRangeFilter.any) count++;
+    if (_availabilityFilter != AvailabilityFilter.all) count++;
+    return count;
+  }
+
+  List<String> _availableLocations(DonoraStore store) {
+    final set = <String>{};
+    for (final p in store.donationPosts) {
+      if (p.location.trim().isNotEmpty) set.add(p.location.trim());
+    }
+    for (final r in store.donationRequests) {
+      if (r.location.trim().isNotEmpty) set.add(r.location.trim());
+    }
+    for (final d in store.donors) {
+      if (d.city.trim().isNotEmpty) set.add(d.city.trim());
+    }
+    final list = set.toList()..sort();
+    return list;
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _categoryFilter = null;
+      _locationFilter = null;
+      _dateFilter = DateRangeFilter.any;
+      _availabilityFilter = AvailabilityFilter.all;
+    });
+  }
 
   @override
   void initState() {
@@ -75,8 +170,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final query = _controller.text.trim().toLowerCase();
+    final locQuery = (_locationFilter ?? '').trim().toLowerCase();
 
     final guides = DonationGuidesCatalog.all.where((g) {
+      if (_categoryFilter != null && g.category != _categoryFilter) {
+        return false;
+      }
       if (query.isEmpty) return true;
       return g.title.toLowerCase().contains(query) ||
           g.summary.toLowerCase().contains(query) ||
@@ -85,6 +184,15 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     }).toList();
 
     final requests = store.donationRequests.where((r) {
+      if (_categoryFilter != null && r.category != _categoryFilter) {
+        return false;
+      }
+      if (locQuery.isNotEmpty &&
+          !r.location.toLowerCase().contains(locQuery)) {
+        return false;
+      }
+      if (!_dateFilter.matches(r.createdAt)) return false;
+      if (!_availabilityFilter.matchesRequest(r.status)) return false;
       if (query.isEmpty) return true;
       return r.title.toLowerCase().contains(query) ||
           r.description.toLowerCase().contains(query) ||
@@ -95,7 +203,15 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     }).toList();
 
     final availablePosts = store.donationPosts.where((p) {
-      if (p.status != DonationPostStatus.available) return false;
+      if (_categoryFilter != null && p.category != _categoryFilter) {
+        return false;
+      }
+      if (locQuery.isNotEmpty &&
+          !p.location.toLowerCase().contains(locQuery)) {
+        return false;
+      }
+      if (!_dateFilter.matches(p.postedAt)) return false;
+      if (!_availabilityFilter.matchesPost(p.status)) return false;
       if (query.isEmpty) return true;
       return p.title.toLowerCase().contains(query) ||
           p.description.toLowerCase().contains(query) ||
@@ -105,11 +221,15 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     }).toList();
 
     final categories = CampaignCategory.values.where((c) {
+      if (_categoryFilter != null && c != _categoryFilter) return false;
       if (query.isEmpty) return true;
       return c.label.toLowerCase().contains(query);
     }).toList();
 
     final members = store.donors.where((d) {
+      if (locQuery.isNotEmpty && !d.city.toLowerCase().contains(locQuery)) {
+        return false;
+      }
       if (query.isEmpty) return true;
       return d.name.toLowerCase().contains(query) ||
           d.city.toLowerCase().contains(query) ||
@@ -143,7 +263,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
       appBar: AppBar(
         titleSpacing: 0,
         title: Padding(
-          padding: const EdgeInsets.only(right: 12),
+          padding: const EdgeInsets.only(right: 4),
           child: TextField(
             key: const ValueKey('global_search_input'),
             controller: _controller,
@@ -169,6 +289,42 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             ),
           ),
         ),
+        actions: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                key: const ValueKey('open_search_filters_button'),
+                tooltip: 'Filters',
+                onPressed: () => _openFiltersSheet(store),
+                icon: Icon(
+                  Icons.tune_rounded,
+                  color: _activeFilterCount > 0 ? colors.primary : null,
+                ),
+              ),
+              if (_activeFilterCount > 0)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: colors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '$_activeFilterCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -190,6 +346,58 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               ],
             ),
           ),
+          if (_activeFilterCount > 0)
+            SizedBox(
+              height: 42,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+                children: [
+                  if (_categoryFilter != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: InputChip(
+                        label: Text(_categoryFilter!.label),
+                        onDeleted: () => setState(() => _categoryFilter = null),
+                      ),
+                    ),
+                  if (_locationFilter != null && _locationFilter!.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: InputChip(
+                        avatar: const Icon(Icons.location_on_outlined, size: 15),
+                        label: Text(_locationFilter!),
+                        onDeleted: () => setState(() => _locationFilter = null),
+                      ),
+                    ),
+                  if (_dateFilter != DateRangeFilter.any)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: InputChip(
+                        avatar: const Icon(Icons.calendar_today_outlined, size: 14),
+                        label: Text(_dateFilter.label),
+                        onDeleted: () =>
+                            setState(() => _dateFilter = DateRangeFilter.any),
+                      ),
+                    ),
+                  if (_availabilityFilter != AvailabilityFilter.all)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: InputChip(
+                        avatar: const Icon(Icons.check_circle_outline, size: 15),
+                        label: Text(_availabilityFilter.label),
+                        onDeleted: () => setState(
+                          () => _availabilityFilter = AvailabilityFilter.all,
+                        ),
+                      ),
+                    ),
+                  TextButton(
+                    onPressed: _clearFilters,
+                    child: const Text('Clear all'),
+                  ),
+                ],
+              ),
+            ),
           if (query.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -349,6 +557,184 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _openFiltersSheet(DonoraStore store) async {
+    final locations = _availableLocations(store);
+    final locationController =
+        TextEditingController(text: _locationFilter ?? '');
+    var tempCategory = _categoryFilter;
+    var tempDate = _dateFilter;
+    var tempAvailability = _availabilityFilter;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          final theme = Theme.of(context);
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              4,
+              20,
+              20 + MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Search Filters',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          setSheetState(() {
+                            tempCategory = null;
+                            tempDate = DateRangeFilter.any;
+                            tempAvailability = AvailabilityFilter.all;
+                            locationController.clear();
+                          });
+                        },
+                        child: const Text('Reset'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Category',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      ChoiceChip(
+                        selected: tempCategory == null,
+                        label: const Text('All'),
+                        onSelected: (_) =>
+                            setSheetState(() => tempCategory = null),
+                      ),
+                      for (final cat in CampaignCategory.values)
+                        ChoiceChip(
+                          selected: tempCategory == cat,
+                          label: Text(cat.label),
+                          onSelected: (_) => setSheetState(
+                            () => tempCategory =
+                                tempCategory == cat ? null : cat,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Location',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: locationController,
+                    decoration: const InputDecoration(
+                      hintText: 'City, area, or neighborhood...',
+                      prefixIcon: Icon(Icons.location_on_outlined),
+                    ),
+                  ),
+                  if (locations.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        for (final loc in locations)
+                          ActionChip(
+                            label: Text(loc),
+                            onPressed: () => setSheetState(
+                              () => locationController.text = loc,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Text(
+                    'Date',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final range in DateRangeFilter.values)
+                        ChoiceChip(
+                          selected: tempDate == range,
+                          label: Text(range.label),
+                          onSelected: (_) =>
+                              setSheetState(() => tempDate = range),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Availability',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final avail in AvailabilityFilter.values)
+                        ChoiceChip(
+                          selected: tempAvailability == avail,
+                          label: Text(avail.label),
+                          onSelected: (_) =>
+                              setSheetState(() => tempAvailability = avail),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _categoryFilter = tempCategory;
+                        _locationFilter =
+                            locationController.text.trim().isEmpty
+                                ? null
+                                : locationController.text.trim();
+                        _dateFilter = tempDate;
+                        _availabilityFilter = tempAvailability;
+                      });
+                      Navigator.of(sheetContext).pop();
+                    },
+                    icon: const Icon(Icons.check_rounded),
+                    label: const Text('Apply Filters'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    locationController.dispose();
   }
 
   void _showGuideSheet(BuildContext context, DonationGuide guide) {

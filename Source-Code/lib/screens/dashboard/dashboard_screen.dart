@@ -25,6 +25,7 @@ import '../requests/donation_request_screen.dart';
 import '../requests/donation_requests_feed_screen.dart';
 import '../search/global_search_screen.dart';
 import '../settings/settings_screen.dart';
+import '../tracking/donation_tracking_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -149,6 +150,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                tooltip: 'Donation Tracking',
+                onPressed: () => AppRoutes.push(
+                  context,
+                  DonationTrackingScreen(store: store),
+                ),
+                icon: const Icon(Icons.local_shipping_outlined),
               ),
               IconButton(
                 tooltip: 'Connections',

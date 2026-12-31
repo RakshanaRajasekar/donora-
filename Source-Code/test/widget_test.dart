@@ -343,4 +343,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('See you at 5 PM!'), findsOneWidget);
   });
+
+  testWidgets('Donation tracking screen shows all 5 statuses', (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Donation Tracking'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Donation Tracking'), findsOneWidget);
+    expect(find.text('Pending'), findsWidgets);
+    expect(find.text('Accepted'), findsWidgets);
+    expect(find.text('In Progress'), findsWidgets);
+    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('Cancelled'), findsWidgets);
+  });
 }

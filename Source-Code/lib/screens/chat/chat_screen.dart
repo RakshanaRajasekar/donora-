@@ -4,6 +4,7 @@ import '../../core/formatters.dart';
 import '../../models/chat_message.dart';
 import '../../models/donation_connection.dart';
 import '../../providers/donora_store.dart';
+import '../../widgets/report_user_sheet.dart';
 import '../../widgets/status_badge.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -98,6 +99,18 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
             actions: [
+              IconButton(
+                tooltip: 'Report user',
+                onPressed: () => ReportUserSheet.show(
+                  context,
+                  store: widget.store,
+                  targetName: conn.donorName == widget.currentUserName
+                      ? conn.receiverName
+                      : conn.donorName,
+                  reporterName: widget.currentUserName ?? 'Community Member',
+                ),
+                icon: const Icon(Icons.flag_outlined),
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: 12),
                 child: StatusBadge(

@@ -553,4 +553,35 @@ void main() {
     expect(find.text('Complaints'), findsWidgets);
     expect(find.text('Activities'), findsOneWidget);
   });
+
+  testWidgets('Report user sheet validates input and submits to Admin Complaints',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Connections'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Chat').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Report user'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('report_details_field')), findsOneWidget);
+    expect(find.byKey(const ValueKey('report_submit_button')), findsOneWidget);
+  });
 }

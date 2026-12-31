@@ -5,6 +5,7 @@ import '../../providers/donora_store.dart';
 import '../../routes/app_routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/donation_tile.dart';
+import '../../widgets/report_user_sheet.dart';
 import '../../widgets/status_badge.dart';
 import '../donations/donation_detail_screen.dart';
 import '../donations/donation_form_screen.dart';
@@ -46,6 +47,15 @@ class DonorDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Donor Profile'),
             actions: [
+              IconButton(
+                tooltip: 'Report user',
+                onPressed: () => ReportUserSheet.show(
+                  context,
+                  store: store,
+                  targetName: donor.name,
+                ),
+                icon: const Icon(Icons.flag_outlined),
+              ),
               IconButton(
                 tooltip: 'Edit donor',
                 onPressed: () => AppRoutes.pushModal(

@@ -326,4 +326,28 @@ void main() {
     await reloaded.deleteComplaint(created.id);
     expect(reloaded.complaints.length, initialCount);
   });
+
+  test('SpamGuard blocks rapid duplicates and reportUser files admin complaint',
+      () async {
+    final store = DonoraStore();
+    await store.initialize();
+    final initialComplaints = store.complaints.length;
+
+    final first = await store.reportUser(
+      targetName: 'Test User',
+      reason: 'No-Show at Pickup',
+      details: 'Did not arrive at scheduled pickup time.',
+      reporterName: 'Ananya Sharma',
+    );
+    expect(first.allowed, isTrue);
+    expect(store.complaints.length, initialComplaints + 1);
+
+    final rapidDuplicate = await store.reportUser(
+      targetName: 'Test User',
+      reason: 'No-Show at Pickup',
+      details: 'Did not arrive at scheduled pickup time.',
+      reporterName: 'Ananya Sharma',
+    );
+    expect(rapidDuplicate.allowed, isFalse);
+  });
 }

@@ -89,6 +89,44 @@ abstract final class DonoraValidators {
     return null;
   }
 
+  static String sanitizeText(String value) {
+    return value
+        .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  static bool containsSpamContent(String value) {
+    final text = value.trim();
+    if (text.isEmpty) return false;
+    // Detect 6+ repeated identical characters (e.g. "aaaaaaa" or "!!!!!!").
+    if (RegExp(r'(.)\1{5,}').hasMatch(text)) return true;
+    // Detect excessive URLs in a single submission.
+    final urlMatches = RegExp(r'https?://', caseSensitive: false).allMatches(text);
+    if (urlMatches.length >= 3) return true;
+    return false;
+  }
+
+  static String? safeText(
+    String? value, {
+    String label = 'Text',
+    int minLength = 3,
+    int maxLength = 500,
+  }) {
+    final cleaned = sanitizeText(value ?? '');
+    if (cleaned.isEmpty) return '$label is required';
+    if (cleaned.length < minLength) {
+      return '$label must be at least $minLength characters';
+    }
+    if (cleaned.length > maxLength) {
+      return '$label must be under $maxLength characters';
+    }
+    if (containsSpamContent(cleaned)) {
+      return '$label looks like spam or repetitive text';
+    }
+    return null;
+  }
+
   static double? parseAmount(String? value) {
     if (value == null) return null;
     return double.tryParse(value.trim().replaceAll(',', ''));

@@ -15,6 +15,7 @@ import '../models/donor.dart';
 import '../services/seed_data.dart';
 import '../services/storage_service.dart';
 import '../utils/id_generator.dart';
+import '../utils/spam_guard.dart';
 
 class MonthlyTotal {
   const MonthlyTotal({
@@ -41,6 +42,9 @@ class DonoraStore extends ChangeNotifier {
       : _storage = storageService ?? StorageService();
 
   final StorageService _storage;
+  final SpamGuard _spamGuard = SpamGuard(cooldown: const Duration(seconds: 2));
+
+  SpamGuard get spamGuard => _spamGuard;
 
   List<Donor> _donors = [];
   List<Campaign> _campaigns = [];
@@ -859,6 +863,32 @@ class DonoraStore extends ChangeNotifier {
     _complaints = _complaints.where((c) => c.id != id).toList();
     notifyListeners();
     await _storage.saveComplaints(_complaints);
+  }
+
+  Future<SpamCheckResult> reportUser({
+    required String targetName,
+    required String reason,
+    required String details,
+    required String reporterName,
+  }) async {
+    final check = _spamGuard.checkSubmission(
+      actionKey: 'report_$targetName',
+      content: '$reason $details',
+    );
+    if (!check.allowed) return check;
+
+    await addComplaint(
+      subject: reason,
+      description: details,
+      reporterName: reporterName,
+      targetLabel: 'User · $targetName',
+    );
+    await addNotification(
+      type: NotificationType.statusUpdate,
+      title: 'User Report Submitted',
+      body: 'Report against $targetName ($reason) is queued for admin review.',
+    );
+    return const SpamCheckResult(allowed: true);
   }
 
   Future<void> updateSettings(AppSettings updated) async {

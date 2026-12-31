@@ -33,5 +33,27 @@ void main() {
       expect(DonoraValidators.phone('123'), isNotNull);
       expect(DonoraValidators.phone('+91 98201 44512'), isNull);
     });
+
+    test('sanitizes text and detects spam patterns', () {
+      expect(
+        DonoraValidators.sanitizeText('  Hello\x00   world \n '),
+        'Hello world',
+      );
+      expect(DonoraValidators.containsSpamContent('aaaaaa buy now'), isTrue);
+      expect(
+        DonoraValidators.containsSpamContent(
+          'http://a.com http://b.com http://c.com',
+        ),
+        isTrue,
+      );
+      expect(
+        DonoraValidators.safeText('Clean donation description', label: 'Info'),
+        isNull,
+      );
+      expect(
+        DonoraValidators.safeText('aaaaaa', label: 'Info'),
+        isNotNull,
+      );
+    });
   });
 }

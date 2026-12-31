@@ -26,6 +26,7 @@ import '../requests/donation_requests_feed_screen.dart';
 import '../search/global_search_screen.dart';
 import '../settings/settings_screen.dart';
 import '../tracking/donation_tracking_screen.dart';
+import 'personal_dashboard_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -150,6 +151,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                tooltip: 'My Dashboard',
+                onPressed: () => AppRoutes.push(
+                  context,
+                  PersonalDashboardScreen(
+                    store: store,
+                    userName: userName,
+                  ),
+                ),
+                icon: const Icon(Icons.person_outline_rounded),
               ),
               IconButton(
                 tooltip: 'Donation Tracking',

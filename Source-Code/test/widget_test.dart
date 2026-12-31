@@ -371,4 +371,32 @@ void main() {
     expect(find.text('Completed'), findsWidgets);
     expect(find.text('Cancelled'), findsWidgets);
   });
+
+  testWidgets('Personal dashboard displays totals, requests, completed, and pending',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('My Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Dashboard'), findsOneWidget);
+    expect(find.text('Total Donations'), findsOneWidget);
+    expect(find.text('Donation Requests'), findsOneWidget);
+    expect(find.text('Completed Donations'), findsOneWidget);
+    expect(find.text('Pending Activities'), findsOneWidget);
+  });
 }

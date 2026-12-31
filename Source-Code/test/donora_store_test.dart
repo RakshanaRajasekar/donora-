@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:donora/core/constants.dart';
+import 'package:donora/models/donation_post.dart';
 import 'package:donora/providers/donora_store.dart';
 import 'package:donora/services/export_service.dart';
 
@@ -124,5 +125,48 @@ void main() {
       CampaignCategory.householdItems,
     );
     expect(CampaignCategory.fromName('community'), CampaignCategory.others);
+  });
+
+  test('DonoraStore supports DonationPost CRUD and persists across reloads',
+      () async {
+    final store = DonoraStore();
+    await store.initialize();
+    final initialCount = store.donationPosts.length;
+    expect(initialCount, greaterThan(0));
+
+    final created = await store.addDonationPost(
+      title: 'School Notebooks Bundle',
+      description: 'Unused ruled notebooks and geometry kits for students.',
+      category: CampaignCategory.educationalMaterials,
+      quantity: 25,
+      unit: 'sets',
+      condition: ItemCondition.brandNew,
+      location: 'Indiranagar, Bengaluru',
+      landmark: 'Near City Library',
+      photos: const [
+        DonationPhoto(
+          id: 'p_test',
+          label: 'Notebooks Stack',
+          accentHex: 0xFF1E88A8,
+        ),
+      ],
+    );
+
+    expect(store.donationPosts.length, initialCount + 1);
+    expect(created.quantitySummary, '25 sets');
+
+    await store.updateDonationPostStatus(
+      created.id,
+      DonationPostStatus.claimed,
+    );
+
+    final reloaded = DonoraStore();
+    await reloaded.initialize();
+    final match = reloaded.donationPosts.firstWhere((p) => p.id == created.id);
+    expect(match.status, DonationPostStatus.claimed);
+    expect(match.photos.first.label, 'Notebooks Stack');
+
+    await reloaded.deleteDonationPost(created.id);
+    expect(reloaded.donationPosts.length, initialCount);
   });
 }

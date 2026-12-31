@@ -6,6 +6,7 @@ import '../core/constants.dart';
 import '../models/app_settings.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
+import '../models/donation_post.dart';
 import '../models/donor.dart';
 
 class StorageSnapshot {
@@ -13,15 +14,19 @@ class StorageSnapshot {
     required this.donors,
     required this.campaigns,
     required this.donations,
+    required this.donationPosts,
     required this.settings,
     required this.hasStoredData,
+    required this.hasStoredPosts,
   });
 
   final List<Donor> donors;
   final List<Campaign> campaigns;
   final List<Donation> donations;
+  final List<DonationPost> donationPosts;
   final AppSettings settings;
   final bool hasStoredData;
+  final bool hasStoredPosts;
 }
 
 class StorageService {
@@ -43,14 +48,21 @@ class StorageService {
       prefs.getString(DonoraConstants.storageKeyDonations),
       Donation.fromJson,
     );
+    final hasPosts = prefs.containsKey(DonoraConstants.storageKeyDonationPosts);
+    final donationPosts = _decodeList(
+      prefs.getString(DonoraConstants.storageKeyDonationPosts),
+      DonationPost.fromJson,
+    );
     final settings = _decodeSettings(prefs.getString(DonoraConstants.storageKeySettings));
 
     return StorageSnapshot(
       donors: donors,
       campaigns: campaigns,
       donations: donations,
+      donationPosts: donationPosts,
       settings: settings,
       hasStoredData: hasAny,
+      hasStoredPosts: hasPosts,
     );
   }
 
@@ -72,6 +84,12 @@ class StorageService {
     await prefs.setString(DonoraConstants.storageKeyDonations, payload);
   }
 
+  Future<void> saveDonationPosts(List<DonationPost> posts) async {
+    final prefs = await SharedPreferences.getInstance();
+    final payload = jsonEncode(posts.map((p) => p.toJson()).toList());
+    await prefs.setString(DonoraConstants.storageKeyDonationPosts, payload);
+  }
+
   Future<void> saveSettings(AppSettings settings) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(DonoraConstants.storageKeySettings, jsonEncode(settings.toJson()));
@@ -81,12 +99,14 @@ class StorageService {
     required List<Donor> donors,
     required List<Campaign> campaigns,
     required List<Donation> donations,
+    List<DonationPost>? donationPosts,
     required AppSettings settings,
   }) async {
     await Future.wait([
       saveDonors(donors),
       saveCampaigns(campaigns),
       saveDonations(donations),
+      if (donationPosts != null) saveDonationPosts(donationPosts),
       saveSettings(settings),
     ]);
   }

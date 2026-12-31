@@ -12,6 +12,42 @@ abstract final class DonoraConstants {
   static const String storageKeyUsers = 'donora_users_v1';
   static const String storageKeySession = 'donora_session_v1';
   static const String storageKeyWelcomeSeen = 'donora_has_seen_welcome_v1';
+  static const String storageKeyDonationPosts = 'donora_donation_posts_v1';
+}
+
+enum ItemCondition {
+  brandNew('New'),
+  likeNew('Like New'),
+  gentlyUsed('Gently Used'),
+  fair('Fair');
+
+  const ItemCondition(this.label);
+
+  final String label;
+
+  static ItemCondition fromName(String? value) {
+    return ItemCondition.values.firstWhere(
+      (item) => item.name == value,
+      orElse: () => ItemCondition.gentlyUsed,
+    );
+  }
+}
+
+enum DonationPostStatus {
+  available('Available'),
+  claimed('Claimed'),
+  completed('Completed');
+
+  const DonationPostStatus(this.label);
+
+  final String label;
+
+  static DonationPostStatus fromName(String? value) {
+    return DonationPostStatus.values.firstWhere(
+      (item) => item.name == value,
+      orElse: () => DonationPostStatus.available,
+    );
+  }
 }
 
 enum AuthMethod {

@@ -1,6 +1,7 @@
 import '../core/constants.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
+import '../models/donation_post.dart';
 import '../models/donor.dart';
 
 abstract final class SeedData {
@@ -297,6 +298,86 @@ abstract final class SeedData {
         status: DonationStatus.refunded,
         referenceCode: 'CHK-1049',
         notes: 'Duplicate entry refunded to donor.',
+      ),
+    ];
+  }
+
+  static List<DonationPost> donationPosts({DateTime? now}) {
+    final base = now ?? DateTime.now();
+    return [
+      DonationPost(
+        id: 'post_1',
+        title: 'Fresh Rice & Lentil Grocery Packs',
+        description:
+            'Sealed family ration bags with rice, dal, cooking oil, and spices. Best before 8 months.',
+        category: CampaignCategory.food,
+        quantity: 20,
+        unit: 'packets',
+        condition: ItemCondition.brandNew,
+        location: 'Indiranagar, Bengaluru',
+        landmark: 'Near Metro Gate 2',
+        contactPhone: '+91 98201 44512',
+        postedBy: 'Ananya Sharma',
+        postedAt: base.subtract(const Duration(hours: 6)),
+        photos: const [
+          DonationPhoto(
+            id: 'ph_1',
+            label: 'Ration Packs',
+            accentHex: 0xFF0E7C66,
+            caption: '20 sealed grocery kits',
+          ),
+          DonationPhoto(
+            id: 'ph_2',
+            label: 'Dry Staples',
+            accentHex: 0xFF1F8A5B,
+            caption: 'Rice & lentil close-up',
+          ),
+        ],
+      ),
+      DonationPost(
+        id: 'post_2',
+        title: 'Warm Jackets & Blankets Bundle',
+        description:
+            'Clean, freshly laundered winter coats and wool blankets suitable for adults and teenagers.',
+        category: CampaignCategory.clothes,
+        quantity: 14,
+        unit: 'items',
+        condition: ItemCondition.gentlyUsed,
+        location: 'Anna Nagar, Chennai',
+        landmark: 'Opposite Community Park',
+        contactPhone: '+91 94440 77821',
+        postedBy: 'Meera Nair',
+        postedAt: base.subtract(const Duration(days: 1)),
+        photos: const [
+          DonationPhoto(
+            id: 'ph_3',
+            label: 'Winter Coats',
+            accentHex: 0xFF6B5B95,
+            caption: 'Folded & sanitized',
+          ),
+        ],
+      ),
+      DonationPost(
+        id: 'post_3',
+        title: 'High School Science & Math Books',
+        description:
+            'Clean textbooks, exam prep guides, and geometry sets ready for students.',
+        category: CampaignCategory.books,
+        quantity: 32,
+        unit: 'items',
+        condition: ItemCondition.likeNew,
+        location: 'Koregaon Park, Pune',
+        landmark: 'Lane 6 Library Corner',
+        postedBy: 'Riya Verma',
+        postedAt: base.subtract(const Duration(days: 2)),
+        photos: const [
+          DonationPhoto(
+            id: 'ph_4',
+            label: 'Textbook Stack',
+            accentHex: 0xFF2C6E9B,
+            caption: 'Grades 9 to 12',
+          ),
+        ],
       ),
     ];
   }

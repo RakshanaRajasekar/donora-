@@ -584,4 +584,36 @@ void main() {
     expect(find.byKey(const ValueKey('report_details_field')), findsOneWidget);
     expect(find.byKey(const ValueKey('report_submit_button')), findsOneWidget);
   });
+
+  testWidgets('Responsive layout adapts between compact phone and tablet sizes',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    // Compact phone (360x640) -> uses NavigationBar
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+
+    // Tablet (840x1100) -> switches to NavigationRail
+    tester.view.physicalSize = const Size(840, 1100);
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
 }

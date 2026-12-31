@@ -462,4 +462,34 @@ void main() {
     expect(find.byKey(const ValueKey('profile_save_button')), findsOneWidget);
     expect(find.textContaining('Donation History'), findsOneWidget);
   });
+
+  testWidgets('Community page displays nearby opportunities and lets users join activities',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Community'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nearby Donation Opportunities'), findsOneWidget);
+    expect(find.text('Community Activities'), findsOneWidget);
+    expect(find.text('Weekend Food Drive & Packing'), findsOneWidget);
+
+    await tester.tap(find.text('Join').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Joined'), findsWidgets);
+  });
 }

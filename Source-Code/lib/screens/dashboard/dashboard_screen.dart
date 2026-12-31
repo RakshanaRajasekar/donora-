@@ -14,6 +14,7 @@ import '../../widgets/progress_bar.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/status_badge.dart';
 import '../campaigns/campaign_detail_screen.dart';
+import '../community/community_screen.dart';
 import '../connections/connections_screen.dart';
 import '../discovery/donation_discovery_screen.dart';
 import '../donations/donation_detail_screen.dart';
@@ -152,6 +153,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                tooltip: 'Community',
+                onPressed: () => AppRoutes.push(
+                  context,
+                  CommunityScreen(
+                    store: store,
+                    userName: userName,
+                  ),
+                ),
+                icon: const Icon(Icons.groups_outlined),
               ),
               IconButton(
                 tooltip: 'Notifications',

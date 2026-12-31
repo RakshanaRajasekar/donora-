@@ -1,0 +1,123 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/constants.dart';
+import '../models/app_settings.dart';
+import '../models/campaign.dart';
+import '../models/donation.dart';
+import '../models/donor.dart';
+
+class StorageSnapshot {
+  const StorageSnapshot({
+    required this.donors,
+    required this.campaigns,
+    required this.donations,
+    required this.settings,
+    required this.hasStoredData,
+  });
+
+  final List<Donor> donors;
+  final List<Campaign> campaigns;
+  final List<Donation> donations;
+  final AppSettings settings;
+  final bool hasStoredData;
+}
+
+class StorageService {
+  Future<StorageSnapshot> loadAll() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasAny = prefs.containsKey(DonoraConstants.storageKeyDonors) ||
+        prefs.containsKey(DonoraConstants.storageKeyCampaigns) ||
+        prefs.containsKey(DonoraConstants.storageKeyDonations);
+
+    final donors = _decodeList(
+      prefs.getString(DonoraConstants.storageKeyDonors),
+      Donor.fromJson,
+    );
+    final campaigns = _decodeList(
+      prefs.getString(DonoraConstants.storageKeyCampaigns),
+      Campaign.fromJson,
+    );
+    final donations = _decodeList(
+      prefs.getString(DonoraConstants.storageKeyDonations),
+      Donation.fromJson,
+    );
+    final settings = _decodeSettings(prefs.getString(DonoraConstants.storageKeySettings));
+
+    return StorageSnapshot(
+      donors: donors,
+      campaigns: campaigns,
+      donations: donations,
+      settings: settings,
+      hasStoredData: hasAny,
+    );
+  }
+
+  Future<void> saveDonors(List<Donor> donors) async {
+    final prefs = await SharedPreferences.getInstance();
+    final payload = jsonEncode(donors.map((d) => d.toJson()).toList());
+    await prefs.setString(DonoraConstants.storageKeyDonors, payload);
+  }
+
+  Future<void> saveCampaigns(List<Campaign> campaigns) async {
+    final prefs = await SharedPreferences.getInstance();
+    final payload = jsonEncode(campaigns.map((c) => c.toJson()).toList());
+    await prefs.setString(DonoraConstants.storageKeyCampaigns, payload);
+  }
+
+  Future<void> saveDonations(List<Donation> donations) async {
+    final prefs = await SharedPreferences.getInstance();
+    final payload = jsonEncode(donations.map((d) => d.toJson()).toList());
+    await prefs.setString(DonoraConstants.storageKeyDonations, payload);
+  }
+
+  Future<void> saveSettings(AppSettings settings) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(DonoraConstants.storageKeySettings, jsonEncode(settings.toJson()));
+  }
+
+  Future<void> saveAll({
+    required List<Donor> donors,
+    required List<Campaign> campaigns,
+    required List<Donation> donations,
+    required AppSettings settings,
+  }) async {
+    await Future.wait([
+      saveDonors(donors),
+      saveCampaigns(campaigns),
+      saveDonations(donations),
+      saveSettings(settings),
+    ]);
+  }
+
+  List<T> _decodeList<T>(
+    String? raw,
+    T Function(Map<String, dynamic> json) fromJson,
+  ) {
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(fromJson)
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  AppSettings _decodeSettings(String? raw) {
+    if (raw == null || raw.isEmpty) return const AppSettings();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return AppSettings.fromJson(decoded);
+      }
+      return const AppSettings();
+    } catch (_) {
+      return const AppSettings();
+    }
+  }
+}

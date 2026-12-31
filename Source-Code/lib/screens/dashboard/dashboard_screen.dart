@@ -14,6 +14,7 @@ import '../../widgets/progress_bar.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/status_badge.dart';
 import '../campaigns/campaign_detail_screen.dart';
+import '../discovery/donation_discovery_screen.dart';
 import '../donations/donation_detail_screen.dart';
 import '../donations/donation_form_screen.dart';
 import '../posts/donation_post_screen.dart';
@@ -411,6 +412,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    TextButton(
+                      onPressed: () => AppRoutes.push(
+                        context,
+                        DonationDiscoveryScreen(
+                          store: store,
+                          postedByName: userName,
+                        ),
+                      ),
+                      child: const Text('Discover'),
                     ),
                     TextButton(
                       onPressed: () => AppRoutes.push(

@@ -244,4 +244,31 @@ void main() {
     expect(find.text('Date'), findsOneWidget);
     expect(find.text('Availability'), findsOneWidget);
   });
+
+  testWidgets('Donation discovery page displays available items with donor details',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Discover'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discover Donations'), findsOneWidget);
+    expect(find.text('Fresh Rice & Lentil Grocery Packs'), findsOneWidget);
+    expect(find.text('Indiranagar, Bengaluru · Near Metro Gate 2'), findsOneWidget);
+    expect(find.text('Ananya Sharma'), findsOneWidget);
+  });
 }

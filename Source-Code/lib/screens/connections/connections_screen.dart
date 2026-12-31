@@ -4,9 +4,11 @@ import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../models/donation_connection.dart';
 import '../../providers/donora_store.dart';
+import '../../routes/app_routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/status_badge.dart';
+import '../chat/chat_screen.dart';
 
 class ConnectionsScreen extends StatefulWidget {
   const ConnectionsScreen({
@@ -95,6 +97,14 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                           final conn = filtered[index];
                           return _ConnectionCard(
                             connection: conn,
+                            onChat: () => AppRoutes.push(
+                              context,
+                              ChatScreen(
+                                store: store,
+                                connection: conn,
+                                currentUserName: widget.currentUserName,
+                              ),
+                            ),
                             onAccept: () async {
                               await store.updateConnectionStatus(
                                 conn.id,
@@ -272,12 +282,14 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
 class _ConnectionCard extends StatelessWidget {
   const _ConnectionCard({
     required this.connection,
+    required this.onChat,
     required this.onAccept,
     required this.onReject,
     required this.onDelete,
   });
 
   final DonationConnection connection;
+  final VoidCallback onChat;
   final VoidCallback onAccept;
   final VoidCallback onReject;
   final VoidCallback onDelete;
@@ -374,8 +386,17 @@ class _ConnectionCard extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onChat,
+                icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+                label: const Text('Chat'),
+              ),
+            ),
             if (connection.status == ConnectionStatus.pending) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 4),
               Row(
                 children: [
                   Expanded(

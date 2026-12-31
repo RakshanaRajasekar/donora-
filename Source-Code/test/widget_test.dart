@@ -331,5 +331,16 @@ void main() {
     await tester.tap(find.text('Accept').first);
     await tester.pumpAndSettle();
     expect(find.text('Accepted'), findsWidgets);
+
+    await tester.tap(find.text('Chat').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat_message_input')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('chat_message_input')),
+      'See you at 5 PM!',
+    );
+    await tester.tap(find.byKey(const ValueKey('chat_send_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('See you at 5 PM!'), findsOneWidget);
   });
 }

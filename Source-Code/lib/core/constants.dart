@@ -14,6 +14,25 @@ abstract final class DonoraConstants {
   static const String storageKeyWelcomeSeen = 'donora_has_seen_welcome_v1';
   static const String storageKeyDonationPosts = 'donora_donation_posts_v1';
   static const String storageKeyDonationRequests = 'donora_donation_requests_v1';
+  static const String storageKeyConnections = 'donora_connections_v1';
+}
+
+enum ConnectionStatus {
+  pending('Pending', Color(0xFFD97706)),
+  accepted('Accepted', Color(0xFF1F8A5B)),
+  rejected('Rejected', Color(0xFFC04B56));
+
+  const ConnectionStatus(this.label, this.color);
+
+  final String label;
+  final Color color;
+
+  static ConnectionStatus fromName(String? value) {
+    return ConnectionStatus.values.firstWhere(
+      (item) => item.name == value,
+      orElse: () => ConnectionStatus.pending,
+    );
+  }
 }
 
 enum RequestUrgency {

@@ -6,6 +6,7 @@ import '../core/constants.dart';
 import '../models/app_settings.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
+import '../models/donation_connection.dart';
 import '../models/donation_post.dart';
 import '../models/donation_request.dart';
 import '../models/donor.dart';
@@ -17,10 +18,12 @@ class StorageSnapshot {
     required this.donations,
     required this.donationPosts,
     required this.donationRequests,
+    required this.connections,
     required this.settings,
     required this.hasStoredData,
     required this.hasStoredPosts,
     required this.hasStoredRequests,
+    required this.hasStoredConnections,
   });
 
   final List<Donor> donors;
@@ -28,10 +31,12 @@ class StorageSnapshot {
   final List<Donation> donations;
   final List<DonationPost> donationPosts;
   final List<DonationRequest> donationRequests;
+  final List<DonationConnection> connections;
   final AppSettings settings;
   final bool hasStoredData;
   final bool hasStoredPosts;
   final bool hasStoredRequests;
+  final bool hasStoredConnections;
 }
 
 class StorageService {
@@ -64,6 +69,12 @@ class StorageService {
       prefs.getString(DonoraConstants.storageKeyDonationRequests),
       DonationRequest.fromJson,
     );
+    final hasConnections =
+        prefs.containsKey(DonoraConstants.storageKeyConnections);
+    final connections = _decodeList(
+      prefs.getString(DonoraConstants.storageKeyConnections),
+      DonationConnection.fromJson,
+    );
     final settings = _decodeSettings(prefs.getString(DonoraConstants.storageKeySettings));
 
     return StorageSnapshot(
@@ -72,10 +83,12 @@ class StorageService {
       donations: donations,
       donationPosts: donationPosts,
       donationRequests: donationRequests,
+      connections: connections,
       settings: settings,
       hasStoredData: hasAny,
       hasStoredPosts: hasPosts,
       hasStoredRequests: hasRequests,
+      hasStoredConnections: hasConnections,
     );
   }
 
@@ -109,6 +122,12 @@ class StorageService {
     await prefs.setString(DonoraConstants.storageKeyDonationRequests, payload);
   }
 
+  Future<void> saveConnections(List<DonationConnection> connections) async {
+    final prefs = await SharedPreferences.getInstance();
+    final payload = jsonEncode(connections.map((c) => c.toJson()).toList());
+    await prefs.setString(DonoraConstants.storageKeyConnections, payload);
+  }
+
   Future<void> saveSettings(AppSettings settings) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(DonoraConstants.storageKeySettings, jsonEncode(settings.toJson()));
@@ -120,6 +139,7 @@ class StorageService {
     required List<Donation> donations,
     List<DonationPost>? donationPosts,
     List<DonationRequest>? donationRequests,
+    List<DonationConnection>? connections,
     required AppSettings settings,
   }) async {
     await Future.wait([
@@ -128,6 +148,7 @@ class StorageService {
       saveDonations(donations),
       if (donationPosts != null) saveDonationPosts(donationPosts),
       if (donationRequests != null) saveDonationRequests(donationRequests),
+      if (connections != null) saveConnections(connections),
       saveSettings(settings),
     ]);
   }

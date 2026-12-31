@@ -1,6 +1,7 @@
 import '../core/constants.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
+import '../models/donation_connection.dart';
 import '../models/donation_post.dart';
 import '../models/donation_request.dart';
 import '../models/donor.dart';
@@ -437,6 +438,49 @@ abstract final class SeedData {
         neededBy: base.add(const Duration(days: 9)),
         createdAt: base.subtract(const Duration(days: 2)),
         status: DonationRequestStatus.open,
+      ),
+    ];
+  }
+
+  static List<DonationConnection> connections({DateTime? now}) {
+    final base = now ?? DateTime.now();
+    return [
+      DonationConnection(
+        id: 'conn_1',
+        itemTitle: 'Fresh Rice & Lentil Grocery Packs',
+        donorName: 'Ananya Sharma',
+        receiverName: 'Harbor Relief Volunteers',
+        message: 'We can pick up 10 sealed ration packs for families near Mylapore.',
+        location: 'Indiranagar, Bengaluru',
+        category: CampaignCategory.food,
+        contactPhone: '+91 98201 44512',
+        createdAt: base.subtract(const Duration(hours: 3)),
+        status: ConnectionStatus.pending,
+      ),
+      DonationConnection(
+        id: 'conn_2',
+        itemTitle: 'Notebooks & Stationery for Grade 6–8',
+        donorName: 'Daniel Brooks',
+        receiverName: 'Vidya Learning Circle',
+        message: 'I have 15 unused geometry boxes and notebook sets ready to drop off.',
+        location: 'Whitefield, Bengaluru',
+        category: CampaignCategory.educationalMaterials,
+        contactPhone: '+1 415 555 0194',
+        createdAt: base.subtract(const Duration(hours: 14)),
+        status: ConnectionStatus.pending,
+        isFromDonor: true,
+      ),
+      DonationConnection(
+        id: 'conn_3',
+        itemTitle: 'Warm Jackets & Blankets Bundle',
+        donorName: 'Meera Nair',
+        receiverName: 'Hope Shelter Home',
+        message: 'Confirmed pickup at 5 PM opposite Community Park.',
+        location: 'Anna Nagar, Chennai',
+        category: CampaignCategory.clothes,
+        contactPhone: '+91 94440 77821',
+        createdAt: base.subtract(const Duration(days: 1)),
+        status: ConnectionStatus.accepted,
       ),
     ];
   }

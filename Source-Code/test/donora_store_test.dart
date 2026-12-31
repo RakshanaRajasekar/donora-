@@ -208,4 +208,37 @@ void main() {
     await reloaded.deleteDonationRequest(req.id);
     expect(reloaded.donationRequests.length, initialCount);
   });
+
+  test('DonoraStore supports DonationConnection accept/reject and persistence',
+      () async {
+    final store = DonoraStore();
+    await store.initialize();
+    final initialCount = store.connections.length;
+    expect(initialCount, greaterThan(0));
+
+    final conn = await store.addConnection(
+      itemTitle: 'School Books Bundle',
+      donorName: 'Ananya Sharma',
+      receiverName: 'Hope Library',
+      message: 'Can deliver on Saturday morning.',
+      location: 'Indiranagar, Bengaluru',
+      category: CampaignCategory.books,
+    );
+    expect(conn.status, ConnectionStatus.pending);
+
+    await store.updateConnectionStatus(conn.id, ConnectionStatus.accepted);
+    var reloaded = DonoraStore();
+    await reloaded.initialize();
+    var match = reloaded.connections.firstWhere((c) => c.id == conn.id);
+    expect(match.status, ConnectionStatus.accepted);
+
+    await reloaded.updateConnectionStatus(conn.id, ConnectionStatus.rejected);
+    reloaded = DonoraStore();
+    await reloaded.initialize();
+    match = reloaded.connections.firstWhere((c) => c.id == conn.id);
+    expect(match.status, ConnectionStatus.rejected);
+
+    await reloaded.deleteConnection(conn.id);
+    expect(reloaded.connections.length, initialCount);
+  });
 }

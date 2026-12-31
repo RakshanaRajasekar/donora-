@@ -4,6 +4,7 @@ import '../core/constants.dart';
 import '../models/app_settings.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
+import '../models/donation_connection.dart';
 import '../models/donation_post.dart';
 import '../models/donation_request.dart';
 import '../models/donor.dart';
@@ -42,6 +43,7 @@ class DonoraStore extends ChangeNotifier {
   List<Donation> _donations = [];
   List<DonationPost> _donationPosts = [];
   List<DonationRequest> _donationRequests = [];
+  List<DonationConnection> _connections = [];
   AppSettings _settings = const AppSettings();
   bool _initialized = false;
   bool _isLoading = false;
@@ -79,6 +81,15 @@ class DonoraStore extends ChangeNotifier {
     return List.unmodifiable(copy);
   }
 
+  List<DonationConnection> get connections {
+    final copy = List<DonationConnection>.from(_connections);
+    copy.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List.unmodifiable(copy);
+  }
+
+  int get pendingConnectionCount =>
+      _connections.where((c) => c.status == ConnectionStatus.pending).length;
+
   Map<String, Donor> get donorsById => {
         for (final donor in _donors) donor.id: donor,
       };
@@ -103,6 +114,9 @@ class DonoraStore extends ChangeNotifier {
       _donationRequests = snapshot.hasStoredRequests
           ? snapshot.donationRequests
           : SeedData.donationRequests();
+      _connections = snapshot.hasStoredConnections
+          ? snapshot.connections
+          : SeedData.connections();
       _settings = snapshot.settings;
       if (!snapshot.hasStoredPosts) {
         await _storage.saveDonationPosts(_donationPosts);
@@ -110,12 +124,16 @@ class DonoraStore extends ChangeNotifier {
       if (!snapshot.hasStoredRequests) {
         await _storage.saveDonationRequests(_donationRequests);
       }
+      if (!snapshot.hasStoredConnections) {
+        await _storage.saveConnections(_connections);
+      }
     } else {
       _donors = SeedData.donors();
       _campaigns = SeedData.campaigns();
       _donations = SeedData.donations();
       _donationPosts = SeedData.donationPosts();
       _donationRequests = SeedData.donationRequests();
+      _connections = SeedData.connections();
       _settings = snapshot.settings;
       await _storage.saveAll(
         donors: _donors,
@@ -123,6 +141,7 @@ class DonoraStore extends ChangeNotifier {
         donations: _donations,
         donationPosts: _donationPosts,
         donationRequests: _donationRequests,
+        connections: _connections,
         settings: _settings,
       );
     }
@@ -586,6 +605,54 @@ class DonoraStore extends ChangeNotifier {
     await _storage.saveDonationRequests(_donationRequests);
   }
 
+  Future<DonationConnection> addConnection({
+    required String itemTitle,
+    required String donorName,
+    required String receiverName,
+    required String message,
+    required String location,
+    required CampaignCategory category,
+    String contactPhone = '',
+    bool isFromDonor = false,
+  }) async {
+    final connection = DonationConnection(
+      id: IdGenerator.nextId('conn'),
+      itemTitle: itemTitle.trim(),
+      donorName: donorName.trim().isEmpty ? 'Donor' : donorName.trim(),
+      receiverName:
+          receiverName.trim().isEmpty ? 'Receiver' : receiverName.trim(),
+      message: message.trim(),
+      location: location.trim(),
+      category: category,
+      contactPhone: contactPhone.trim(),
+      createdAt: DateTime.now(),
+      status: ConnectionStatus.pending,
+      isFromDonor: isFromDonor,
+    );
+    _connections = [connection, ..._connections];
+    notifyListeners();
+    await _storage.saveConnections(_connections);
+    return connection;
+  }
+
+  Future<void> updateConnectionStatus(
+    String connectionId,
+    ConnectionStatus status,
+  ) async {
+    _connections = [
+      for (final c in _connections)
+        c.id == connectionId ? c.copyWith(status: status) : c,
+    ];
+    notifyListeners();
+    await _storage.saveConnections(_connections);
+  }
+
+  Future<void> deleteConnection(String connectionId) async {
+    _connections = _connections.where((c) => c.id != connectionId).toList();
+    notifyListeners();
+    await _storage.saveConnections(_connections);
+  }
+
   Future<void> updateSettings(AppSettings updated) async {
     _settings = updated;
     notifyListeners();
@@ -598,6 +665,7 @@ class DonoraStore extends ChangeNotifier {
     _donations = SeedData.donations();
     _donationPosts = SeedData.donationPosts();
     _donationRequests = SeedData.donationRequests();
+    _connections = SeedData.connections();
     notifyListeners();
     await _storage.saveAll(
       donors: _donors,
@@ -605,6 +673,7 @@ class DonoraStore extends ChangeNotifier {
       donations: _donations,
       donationPosts: _donationPosts,
       donationRequests: _donationRequests,
+      connections: _connections,
       settings: _settings,
     );
   }
@@ -615,6 +684,7 @@ class DonoraStore extends ChangeNotifier {
     _donations = [];
     _donationPosts = [];
     _donationRequests = [];
+    _connections = [];
     notifyListeners();
     await _storage.saveAll(
       donors: _donors,
@@ -622,6 +692,7 @@ class DonoraStore extends ChangeNotifier {
       donations: _donations,
       donationPosts: _donationPosts,
       donationRequests: _donationRequests,
+      connections: _connections,
       settings: _settings,
     );
   }

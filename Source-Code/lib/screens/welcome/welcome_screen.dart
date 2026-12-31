@@ -126,7 +126,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           icon: Icons.search_rounded,
                           title: 'Browse verified campaigns',
                           description:
-                              'Find causes by category—Education, Healthcare, Food & Water, Disaster Relief, and more.',
+                              'Explore Food, Clothes, Books, Educational Materials, Household Items, Medical Supplies, and Others.',
                         ),
                         _GuideStep(
                           icon: Icons.inventory_2_outlined,

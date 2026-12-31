@@ -43,7 +43,7 @@ class _CampaignFormScreenState extends State<CampaignFormScreen> {
     _goalController = TextEditingController(
       text: existing != null ? existing.goalAmount.toStringAsFixed(0) : '',
     );
-    _category = existing?.category ?? CampaignCategory.foodWater;
+    _category = existing?.category ?? CampaignCategory.food;
     _status = existing?.status ?? CampaignStatus.active;
     _startDate = existing?.startDate ?? DateTime.now();
     _endDate = existing?.endDate ?? DateTime.now().add(const Duration(days: 60));

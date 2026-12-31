@@ -357,7 +357,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 98,
+            height: 112,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
@@ -595,8 +595,8 @@ class _CategoryTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
-          width: 96,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          width: 108,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           decoration: BoxDecoration(
             color: selected
                 ? color.withValues(alpha: 0.16)
@@ -633,7 +633,7 @@ class _CategoryTile extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   color: selected ? color : colors.onSurface,
                 ),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
               ),

@@ -119,7 +119,7 @@ class DonationDetailScreen extends StatelessWidget {
                       ),
                       _DetailRow(
                         label: 'Category',
-                        value: campaign?.category.label ?? 'Community',
+                        value: campaign?.category.label ?? 'Others',
                       ),
                       _DetailRow(
                         label: 'Date',

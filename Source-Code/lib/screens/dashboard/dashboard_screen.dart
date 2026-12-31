@@ -18,6 +18,7 @@ import '../connections/connections_screen.dart';
 import '../discovery/donation_discovery_screen.dart';
 import '../donations/donation_detail_screen.dart';
 import '../donations/donation_form_screen.dart';
+import '../notifications/notifications_screen.dart';
 import '../posts/donation_post_screen.dart';
 import '../posts/donation_posts_feed_screen.dart';
 import '../project/project_details_screen.dart';
@@ -150,6 +151,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                   ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Notifications',
+                onPressed: () => AppRoutes.push(
+                  context,
+                  NotificationsScreen(store: store),
+                ),
+                icon: Badge(
+                  isLabelVisible: store.unreadNotificationCount > 0,
+                  label: Text('${store.unreadNotificationCount}'),
+                  child: const Icon(Icons.notifications_outlined),
                 ),
               ),
               IconButton(

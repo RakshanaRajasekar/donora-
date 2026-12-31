@@ -399,4 +399,36 @@ void main() {
     expect(find.text('Completed Donations'), findsOneWidget);
     expect(find.text('Pending Activities'), findsOneWidget);
   });
+
+  testWidgets('Notifications screen displays all 5 notification types and mark all read',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New Donation'), findsWidgets);
+    expect(find.text('Donation Request'), findsWidgets);
+    expect(find.text('Accepted Request'), findsWidgets);
+    expect(find.text('Message'), findsWidgets);
+    expect(find.text('Status Update'), findsWidgets);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark all read'), findsNothing);
+  });
 }

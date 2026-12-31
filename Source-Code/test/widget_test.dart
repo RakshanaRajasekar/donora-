@@ -431,4 +431,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mark all read'), findsNothing);
   });
+
+  testWidgets('User profile page displays personal info editor and donation history',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('My Dashboard'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Edit Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Profile'), findsOneWidget);
+    expect(find.text('Personal Information'), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile_name_field')), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile_save_button')), findsOneWidget);
+    expect(find.textContaining('Donation History'), findsOneWidget);
+  });
 }

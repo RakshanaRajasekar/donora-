@@ -4,11 +4,13 @@ import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../providers/donora_store.dart';
 import '../../routes/app_routes.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/status_badge.dart';
 import '../connections/connections_screen.dart';
 import '../posts/donation_posts_feed_screen.dart';
+import '../profile/user_profile_screen.dart';
 import '../requests/donation_requests_feed_screen.dart';
 import '../tracking/donation_tracking_screen.dart';
 
@@ -16,10 +18,12 @@ class PersonalDashboardScreen extends StatelessWidget {
   const PersonalDashboardScreen({
     super.key,
     required this.store,
+    this.authService,
     this.userName,
   });
 
   final DonoraStore store;
+  final AuthService? authService;
   final String? userName;
 
   @override
@@ -68,6 +72,19 @@ class PersonalDashboardScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: const Text('My Dashboard'),
+            actions: [
+              IconButton(
+                tooltip: 'Edit Profile',
+                onPressed: () => AppRoutes.push(
+                  context,
+                  UserProfileScreen(
+                    store: store,
+                    authService: authService,
+                  ),
+                ),
+                icon: const Icon(Icons.edit_outlined),
+              ),
+            ],
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),

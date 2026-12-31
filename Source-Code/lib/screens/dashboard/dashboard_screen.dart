@@ -171,6 +171,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   context,
                   PersonalDashboardScreen(
                     store: store,
+                    authService: widget.authService,
                     userName: userName,
                   ),
                 ),

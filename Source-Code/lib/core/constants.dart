@@ -15,6 +15,7 @@ abstract final class DonoraConstants {
   static const String storageKeyDonationPosts = 'donora_donation_posts_v1';
   static const String storageKeyDonationRequests = 'donora_donation_requests_v1';
   static const String storageKeyConnections = 'donora_connections_v1';
+  static const String storageKeyMessages = 'donora_chat_messages_v1';
 }
 
 enum ConnectionStatus {

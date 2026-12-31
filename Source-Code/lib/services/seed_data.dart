@@ -1,6 +1,7 @@
 import '../core/constants.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
+import '../models/chat_message.dart';
 import '../models/donation_connection.dart';
 import '../models/donation_post.dart';
 import '../models/donation_request.dart';
@@ -481,6 +482,36 @@ abstract final class SeedData {
         contactPhone: '+91 94440 77821',
         createdAt: base.subtract(const Duration(days: 1)),
         status: ConnectionStatus.accepted,
+      ),
+    ];
+  }
+
+  static List<ChatMessage> chatMessages({DateTime? now}) {
+    final base = now ?? DateTime.now();
+    return [
+      ChatMessage(
+        id: 'msg_1',
+        connectionId: 'conn_1',
+        senderName: 'Harbor Relief Volunteers',
+        text: 'Hello Ananya! We saw your rice and lentil packs. Are 10 packs still available?',
+        sentAt: base.subtract(const Duration(hours: 2, minutes: 30)),
+        isFromCurrentUser: false,
+      ),
+      ChatMessage(
+        id: 'msg_2',
+        connectionId: 'conn_1',
+        senderName: 'Ananya Sharma',
+        text: 'Yes, all 20 packs are sealed and ready. You can pick up 10 near Metro Gate 2.',
+        sentAt: base.subtract(const Duration(hours: 2, minutes: 10)),
+        isFromCurrentUser: true,
+      ),
+      ChatMessage(
+        id: 'msg_3',
+        connectionId: 'conn_3',
+        senderName: 'Hope Shelter Home',
+        text: 'Thank you so much for the warm jackets and blankets! See you at 5 PM.',
+        sentAt: base.subtract(const Duration(hours: 18)),
+        isFromCurrentUser: false,
       ),
     ];
   }

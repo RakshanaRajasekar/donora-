@@ -4,6 +4,7 @@ import '../core/constants.dart';
 import '../models/app_settings.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
+import '../models/chat_message.dart';
 import '../models/donation_connection.dart';
 import '../models/donation_post.dart';
 import '../models/donation_request.dart';
@@ -44,6 +45,7 @@ class DonoraStore extends ChangeNotifier {
   List<DonationPost> _donationPosts = [];
   List<DonationRequest> _donationRequests = [];
   List<DonationConnection> _connections = [];
+  List<ChatMessage> _messages = [];
   AppSettings _settings = const AppSettings();
   bool _initialized = false;
   bool _isLoading = false;
@@ -90,6 +92,14 @@ class DonoraStore extends ChangeNotifier {
   int get pendingConnectionCount =>
       _connections.where((c) => c.status == ConnectionStatus.pending).length;
 
+  List<ChatMessage> messagesForConnection(String connectionId) {
+    final list = _messages
+        .where((m) => m.connectionId == connectionId)
+        .toList()
+      ..sort((a, b) => a.sentAt.compareTo(b.sentAt));
+    return List.unmodifiable(list);
+  }
+
   Map<String, Donor> get donorsById => {
         for (final donor in _donors) donor.id: donor,
       };
@@ -117,6 +127,9 @@ class DonoraStore extends ChangeNotifier {
       _connections = snapshot.hasStoredConnections
           ? snapshot.connections
           : SeedData.connections();
+      _messages = snapshot.hasStoredMessages
+          ? snapshot.messages
+          : SeedData.chatMessages();
       _settings = snapshot.settings;
       if (!snapshot.hasStoredPosts) {
         await _storage.saveDonationPosts(_donationPosts);
@@ -127,6 +140,9 @@ class DonoraStore extends ChangeNotifier {
       if (!snapshot.hasStoredConnections) {
         await _storage.saveConnections(_connections);
       }
+      if (!snapshot.hasStoredMessages) {
+        await _storage.saveMessages(_messages);
+      }
     } else {
       _donors = SeedData.donors();
       _campaigns = SeedData.campaigns();
@@ -134,6 +150,7 @@ class DonoraStore extends ChangeNotifier {
       _donationPosts = SeedData.donationPosts();
       _donationRequests = SeedData.donationRequests();
       _connections = SeedData.connections();
+      _messages = SeedData.chatMessages();
       _settings = snapshot.settings;
       await _storage.saveAll(
         donors: _donors,
@@ -142,6 +159,7 @@ class DonoraStore extends ChangeNotifier {
         donationPosts: _donationPosts,
         donationRequests: _donationRequests,
         connections: _connections,
+        messages: _messages,
         settings: _settings,
       );
     }
@@ -649,8 +667,33 @@ class DonoraStore extends ChangeNotifier {
 
   Future<void> deleteConnection(String connectionId) async {
     _connections = _connections.where((c) => c.id != connectionId).toList();
+    _messages =
+        _messages.where((m) => m.connectionId != connectionId).toList();
     notifyListeners();
-    await _storage.saveConnections(_connections);
+    await Future.wait([
+      _storage.saveConnections(_connections),
+      _storage.saveMessages(_messages),
+    ]);
+  }
+
+  Future<ChatMessage> sendChatMessage({
+    required String connectionId,
+    required String senderName,
+    required String text,
+    bool isFromCurrentUser = true,
+  }) async {
+    final msg = ChatMessage(
+      id: IdGenerator.nextId('msg'),
+      connectionId: connectionId,
+      senderName: senderName.trim().isEmpty ? 'You' : senderName.trim(),
+      text: text.trim(),
+      sentAt: DateTime.now(),
+      isFromCurrentUser: isFromCurrentUser,
+    );
+    _messages = [..._messages, msg];
+    notifyListeners();
+    await _storage.saveMessages(_messages);
+    return msg;
   }
 
   Future<void> updateSettings(AppSettings updated) async {
@@ -666,6 +709,7 @@ class DonoraStore extends ChangeNotifier {
     _donationPosts = SeedData.donationPosts();
     _donationRequests = SeedData.donationRequests();
     _connections = SeedData.connections();
+    _messages = SeedData.chatMessages();
     notifyListeners();
     await _storage.saveAll(
       donors: _donors,
@@ -674,6 +718,7 @@ class DonoraStore extends ChangeNotifier {
       donationPosts: _donationPosts,
       donationRequests: _donationRequests,
       connections: _connections,
+      messages: _messages,
       settings: _settings,
     );
   }
@@ -685,6 +730,7 @@ class DonoraStore extends ChangeNotifier {
     _donationPosts = [];
     _donationRequests = [];
     _connections = [];
+    _messages = [];
     notifyListeners();
     await _storage.saveAll(
       donors: _donors,
@@ -693,6 +739,7 @@ class DonoraStore extends ChangeNotifier {
       donationPosts: _donationPosts,
       donationRequests: _donationRequests,
       connections: _connections,
+      messages: _messages,
       settings: _settings,
     );
   }

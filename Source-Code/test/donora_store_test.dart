@@ -241,4 +241,25 @@ void main() {
     await reloaded.deleteConnection(conn.id);
     expect(reloaded.connections.length, initialCount);
   });
+
+  test('DonoraStore persists in-app chat messages per connection', () async {
+    final store = DonoraStore();
+    await store.initialize();
+
+    final connId = store.connections.first.id;
+    final initialCount = store.messagesForConnection(connId).length;
+
+    await store.sendChatMessage(
+      connectionId: connId,
+      senderName: 'Ananya Sharma',
+      text: 'Picking up at 4 PM today!',
+      isFromCurrentUser: true,
+    );
+
+    final reloaded = DonoraStore();
+    await reloaded.initialize();
+    final messages = reloaded.messagesForConnection(connId);
+    expect(messages.length, initialCount + 1);
+    expect(messages.last.text, 'Picking up at 4 PM today!');
+  });
 }

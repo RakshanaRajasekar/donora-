@@ -4,6 +4,7 @@ import '../../core/constants.dart';
 import '../../core/formatters.dart';
 import '../../providers/donora_store.dart';
 import '../../routes/app_routes.dart';
+import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/campaign_card.dart';
 import '../../widgets/donate_connect_logo.dart';
@@ -21,9 +22,11 @@ class DashboardScreen extends StatelessWidget {
     super.key,
     required this.store,
     required this.onNavigateTab,
+    this.authService,
   });
 
   final DonoraStore store;
+  final AuthService? authService;
   final ValueChanged<int> onNavigateTab;
 
   @override
@@ -79,7 +82,7 @@ class DashboardScreen extends StatelessWidget {
                 tooltip: 'Settings',
                 onPressed: () => AppRoutes.push(
                   context,
-                  SettingsScreen(store: store),
+                  SettingsScreen(store: store, authService: authService),
                 ),
                 icon: const Icon(Icons.settings_outlined),
               ),

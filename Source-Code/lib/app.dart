@@ -2,23 +2,29 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants.dart';
 import 'providers/donora_store.dart';
+import 'screens/auth/login_screen.dart';
 import 'screens/campaigns/campaigns_screen.dart';
 import 'screens/dashboard/dashboard_screen.dart';
 import 'screens/donations/donations_screen.dart';
 import 'screens/donors/donors_screen.dart';
 import 'screens/insights/insights_screen.dart';
 import 'screens/splash/splash_screen.dart';
+import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
 class DonoraApp extends StatefulWidget {
   const DonoraApp({
     super.key,
     this.store,
+    this.authService,
     this.showSplash = true,
+    this.requireAuth = true,
   });
 
   final DonoraStore? store;
+  final AuthService? authService;
   final bool showSplash;
+  final bool requireAuth;
 
   @override
   State<DonoraApp> createState() => _DonoraAppState();
@@ -26,7 +32,9 @@ class DonoraApp extends StatefulWidget {
 
 class _DonoraAppState extends State<DonoraApp> {
   late final DonoraStore _store;
+  late final AuthService _auth;
   late final bool _ownsStore;
+  late final bool _ownsAuth;
   late bool _splashComplete;
   int _selectedIndex = 0;
 
@@ -34,10 +42,15 @@ class _DonoraAppState extends State<DonoraApp> {
   void initState() {
     super.initState();
     _ownsStore = widget.store == null;
+    _ownsAuth = widget.authService == null;
     _store = widget.store ?? DonoraStore();
+    _auth = widget.authService ?? AuthService();
     _splashComplete = !widget.showSplash;
     if (!_store.initialized) {
       _store.initialize();
+    }
+    if (!_auth.initialized) {
+      _auth.initialize();
     }
   }
 
@@ -46,63 +59,40 @@ class _DonoraAppState extends State<DonoraApp> {
     if (_ownsStore) {
       _store.dispose();
     }
+    if (_ownsAuth) {
+      _auth.dispose();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _store,
+      listenable: Listenable.merge([_store, _auth]),
       builder: (context, _) {
-        final showHome = _store.initialized && _splashComplete;
+        final ready = _store.initialized && _auth.initialized;
+        final isAllowed = !widget.requireAuth || _auth.isAuthenticated;
 
-        final homeScaffold = Scaffold(
-          body: IndexedStack(
-            index: _selectedIndex,
-            children: [
-              DashboardScreen(
-                store: _store,
-                onNavigateTab: (index) => setState(() => _selectedIndex = index),
-              ),
-              DonationsScreen(store: _store),
-              CampaignsScreen(store: _store),
-              DonorsScreen(store: _store),
-              InsightsScreen(store: _store),
-            ],
-          ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) =>
-                setState(() => _selectedIndex = index),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.receipt_long_outlined),
-                selectedIcon: Icon(Icons.receipt_long),
-                label: 'Donations',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.campaign_outlined),
-                selectedIcon: Icon(Icons.campaign),
-                label: 'Campaigns',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.people_outline),
-                selectedIcon: Icon(Icons.people),
-                label: 'Donors',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.insights_outlined),
-                selectedIcon: Icon(Icons.insights),
-                label: 'Insights',
-              ),
-            ],
-          ),
-        );
+        Widget activeScreen;
+        if (!ready || !_splashComplete) {
+          activeScreen = SplashScreen(
+            key: const ValueKey('donora_splash'),
+            isReady: ready,
+            onFinished: () {
+              if (mounted) setState(() => _splashComplete = true);
+            },
+          );
+        } else if (!isAllowed) {
+          activeScreen = LoginScreen(
+            key: const ValueKey('donora_login'),
+            authService: _auth,
+          );
+        } else {
+          activeScreen = KeyedSubtree(
+            key: const ValueKey('donora_home'),
+            child: _buildHomeScaffold(),
+          );
+        }
 
         return MaterialApp(
           title: DonoraConstants.appName,
@@ -111,24 +101,67 @@ class _DonoraAppState extends State<DonoraApp> {
           darkTheme: AppTheme.dark,
           themeMode: _store.settings.themeMode,
           home: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 520),
+            duration: const Duration(milliseconds: 500),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeIn,
-            child: showHome
-                ? KeyedSubtree(
-                    key: const ValueKey('donora_home'),
-                    child: homeScaffold,
-                  )
-                : SplashScreen(
-                    key: const ValueKey('donora_splash'),
-                    isReady: _store.initialized,
-                    onFinished: () {
-                      if (mounted) setState(() => _splashComplete = true);
-                    },
-                  ),
+            child: activeScreen,
           ),
         );
       },
+    );
+  }
+
+  Widget _buildHomeScaffold() {
+    return Scaffold(
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          DashboardScreen(
+            store: _store,
+            authService: _auth,
+            onNavigateTab: (index) => setState(() => _selectedIndex = index),
+          ),
+          DonationsScreen(store: _store),
+          CampaignsScreen(store: _store),
+          DonorsScreen(store: _store),
+          InsightsScreen(
+            store: _store,
+            authService: _auth,
+          ),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) =>
+            setState(() => _selectedIndex = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Donations',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.campaign_outlined),
+            selectedIcon: Icon(Icons.campaign),
+            label: 'Campaigns',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.people_outline),
+            selectedIcon: Icon(Icons.people),
+            label: 'Donors',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.insights_outlined),
+            selectedIcon: Icon(Icons.insights),
+            label: 'Insights',
+          ),
+        ],
+      ),
     );
   }
 }

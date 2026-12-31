@@ -2,15 +2,24 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants.dart';
+import '../../core/formatters.dart';
 import '../../core/validators.dart';
 import '../../providers/donora_store.dart';
+import '../../services/auth_service.dart';
 import '../../services/export_service.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/password_strength_meter.dart';
+import '../../widgets/status_badge.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.store});
+  const SettingsScreen({
+    super.key,
+    required this.store,
+    this.authService,
+  });
 
   final DonoraStore store;
+  final AuthService? authService;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -58,6 +67,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
             children: [
+              if (widget.authService?.currentUser != null) ...[
+                Text(
+                  'Account & Security',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: colors.primary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _AccountSecurityCard(authService: widget.authService!),
+                const SizedBox(height: 20),
+              ],
               Text(
                 'Appearance',
                 style: theme.textTheme.titleSmall?.copyWith(
@@ -382,6 +403,238 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('All local records cleared')),
       );
+    }
+  }
+}
+
+class _AccountSecurityCard extends StatelessWidget {
+  const _AccountSecurityCard({required this.authService});
+
+  final AuthService authService;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = authService.currentUser!;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: colors.primaryContainer,
+                  child: Text(
+                    DonoraFormatters.initials(user.fullName),
+                    style: TextStyle(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              user.fullName,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (user.isVerified) ...[
+                            const SizedBox(width: 6),
+                            const StatusBadge(
+                              label: 'Verified',
+                              color: AppTheme.success,
+                              icon: Icons.verified_outlined,
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        user.email,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      Text(
+                        user.phone,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.lock_reset_outlined),
+            title: const Text('Change Password'),
+            subtitle: const Text('Update your salted HMAC-SHA256 password'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showChangePasswordDialog(context),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.logout_rounded, color: AppTheme.danger),
+            title: const Text(
+              'Sign Out',
+              style: TextStyle(
+                color: AppTheme.danger,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            subtitle: const Text('Lock workspace and return to Sign In'),
+            onTap: () async {
+              await authService.signOut();
+              if (context.mounted) {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => _ChangePasswordDialog(authService: authService),
+    );
+  }
+}
+
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog({required this.authService});
+
+  final AuthService authService;
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _currentController = TextEditingController();
+  final _newController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool _obscure = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _currentController.dispose();
+    _newController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Change Password'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _currentController,
+              obscureText: _obscure,
+              decoration: InputDecoration(
+                labelText: 'Current Password',
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _newController,
+              obscureText: _obscure,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                labelText: 'New Password',
+                prefixIcon: Icon(Icons.lock_reset_outlined),
+              ),
+            ),
+            const SizedBox(height: 10),
+            PasswordStrengthMeter(password: _newController.text),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _confirmController,
+              obscureText: _obscure,
+              decoration: const InputDecoration(
+                labelText: 'Confirm New Password',
+                prefixIcon: Icon(Icons.lock_person_outlined),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _error!,
+                style: const TextStyle(
+                  color: AppTheme.danger,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Update'),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _submit() async {
+    if (_newController.text != _confirmController.text) {
+      setState(() => _error = 'New passwords do not match.');
+      return;
+    }
+    final res = await widget.authService.changePassword(
+      currentPassword: _currentController.text,
+      newPassword: _newController.text,
+    );
+    if (!mounted) return;
+    if (res.success) {
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password changed successfully')),
+      );
+    } else {
+      setState(() => _error = res.message);
     }
   }
 }

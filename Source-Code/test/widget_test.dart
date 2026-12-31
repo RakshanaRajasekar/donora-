@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:donora/app.dart';
 import 'package:donora/providers/donora_store.dart';
+import 'package:donora/services/auth_service.dart';
 import 'package:donora/widgets/donate_connect_logo.dart';
 
 void main() {
@@ -11,12 +12,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Splash screen displays Donate Connect branding and transitions home',
+  testWidgets('Splash screen displays Donate Connect branding and transitions to Login',
       (tester) async {
     final store = DonoraStore();
+    final auth = AuthService();
     await store.initialize();
+    await auth.initialize();
 
-    await tester.pumpWidget(DonoraApp(store: store));
+    await tester.pumpWidget(DonoraApp(store: store, authService: auth));
     await tester.pump(const Duration(milliseconds: 1200));
 
     expect(find.byType(DonateConnectLogo), findsOneWidget);
@@ -28,14 +31,44 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pumpAndSettle();
 
-    expect(find.text('TOTAL VERIFIED RAISED'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
   });
 
-  testWidgets('Donora app renders navigation and switches tabs', (tester) async {
+  testWidgets('Login screen toggles cleanly between Email and Phone options',
+      (tester) async {
     final store = DonoraStore();
+    final auth = AuthService();
     await store.initialize();
+    await auth.initialize();
 
-    await tester.pumpWidget(DonoraApp(store: store, showSplash: false));
+    await tester.pumpWidget(
+      DonoraApp(store: store, authService: auth, showSplash: false),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('login_email_field')), findsOneWidget);
+    await tester.tap(find.text('Phone'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('login_phone_field')), findsOneWidget);
+  });
+
+  testWidgets('Donora app renders navigation and switches tabs when authenticated',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        requireAuth: false,
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Donora'), findsOneWidget);

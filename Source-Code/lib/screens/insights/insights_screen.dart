@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/formatters.dart';
 import '../../providers/donora_store.dart';
 import '../../routes/app_routes.dart';
+import '../../services/auth_service.dart';
 import '../../services/export_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/category_donut_chart.dart';
@@ -15,9 +16,14 @@ import '../donors/donor_detail_screen.dart';
 import '../settings/settings_screen.dart';
 
 class InsightsScreen extends StatelessWidget {
-  const InsightsScreen({super.key, required this.store});
+  const InsightsScreen({
+    super.key,
+    required this.store,
+    this.authService,
+  });
 
   final DonoraStore store;
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +52,7 @@ class InsightsScreen extends StatelessWidget {
             tooltip: 'Settings',
             onPressed: () => AppRoutes.push(
               context,
-              SettingsScreen(store: store),
+              SettingsScreen(store: store, authService: authService),
             ),
             icon: const Icon(Icons.settings_outlined),
           ),

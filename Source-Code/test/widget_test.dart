@@ -1,13 +1,49 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:donora/app.dart';
+import 'package:donora/providers/donora_store.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('Donora app renders navigation and switches tabs', (tester) async {
+    final store = DonoraStore();
+    await store.initialize();
+
+    await tester.pumpWidget(DonoraApp(store: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Donora'), findsOneWidget);
+    expect(find.text('TOTAL VERIFIED RAISED'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Donations'), findsOneWidget);
+    expect(find.text('Campaigns'), findsOneWidget);
+    expect(find.text('Donors'), findsOneWidget);
+    expect(find.text('Insights'), findsOneWidget);
+
+    await tester.tap(find.text('Donations'));
+    await tester.pumpAndSettle();
+    expect(find.text('New Donation'), findsOneWidget);
+
+    await tester.tap(find.text('Campaigns'));
+    await tester.pumpAndSettle();
+    expect(find.text('New Campaign'), findsOneWidget);
+
+    await tester.tap(find.text('Donors'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Donor'), findsOneWidget);
+
+    await tester.tap(find.text('Insights'));
+    await tester.pumpAndSettle();
+    expect(find.text('Distribution by Cause'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Theme Mode'), findsOneWidget);
+    expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
   });
 }

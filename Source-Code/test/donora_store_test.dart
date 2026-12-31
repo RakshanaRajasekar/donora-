@@ -1,0 +1,98 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:donora/core/constants.dart';
+import 'package:donora/providers/donora_store.dart';
+import 'package:donora/services/export_service.dart';
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('DonoraStore seeds initial data and persists across reloads', () async {
+    final store = DonoraStore();
+    await store.initialize();
+
+    expect(store.initialized, isTrue);
+    expect(store.donors, isNotEmpty);
+    expect(store.campaigns, isNotEmpty);
+    expect(store.donations, isNotEmpty);
+    expect(store.totalRaised, greaterThan(0));
+
+    final initialRaised = store.totalRaised;
+    await store.addDonation(
+      donorId: store.donors.first.id,
+      campaignId: store.campaigns.first.id,
+      amount: 500,
+      date: DateTime.now(),
+      paymentMethod: PaymentMethod.upi,
+      status: DonationStatus.completed,
+    );
+
+    expect(store.totalRaised, equals(initialRaised + 500));
+
+    final reloaded = DonoraStore();
+    await reloaded.initialize();
+    expect(reloaded.totalRaised, equals(initialRaised + 500));
+  });
+
+  test('DonoraStore CRUD updates campaign and donor analytics', () async {
+    final store = DonoraStore();
+    await store.initialize();
+    await store.clearAllData();
+
+    final donor = await store.addDonor(
+      name: 'Riya Verma',
+      email: 'riya@example.org',
+      city: 'Pune',
+    );
+    final campaign = await store.addCampaign(
+      title: 'School Library Drive',
+      description: 'Books for 3 community schools',
+      category: CampaignCategory.education,
+      goalAmount: 2000,
+      startDate: DateTime.now(),
+      endDate: DateTime.now().add(const Duration(days: 30)),
+    );
+    final donation = await store.addDonation(
+      donorId: donor.id,
+      campaignId: campaign.id,
+      amount: 1200,
+      date: DateTime.now(),
+      paymentMethod: PaymentMethod.bankTransfer,
+      status: DonationStatus.pending,
+    );
+
+    expect(store.campaignRaised(campaign.id), 0);
+    expect(store.totalPending, 1200);
+
+    await store.updateDonationStatus(donation.id, DonationStatus.completed);
+    expect(store.campaignRaised(campaign.id), 1200);
+    expect(store.donorTotal(donor.id), 1200);
+    expect(store.donorTier(donor.id), DonorTier.patron);
+
+    final csv = ExportService.buildDonationsCsv(
+      donations: store.donations,
+      donorsById: store.donorsById,
+      campaignsById: store.campaignsById,
+      currencyCode: 'USD',
+    );
+    expect(csv, contains('Riya Verma'));
+    expect(csv, contains('School Library Drive'));
+    expect(csv, contains('1200.00'));
+
+    final receipt = ExportService.buildReceiptText(
+      donation: store.findDonation(donation.id)!,
+      donor: donor,
+      campaign: campaign,
+      settings: store.settings,
+    );
+    expect(receipt, contains(donation.receiptNumber));
+    expect(receipt, contains('DONATION RECEIPT'));
+
+    await store.deleteDonor(donor.id);
+    expect(store.donors, isEmpty);
+    expect(store.donations, isEmpty);
+  });
+}

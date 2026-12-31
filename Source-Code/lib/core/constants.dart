@@ -9,6 +9,17 @@ abstract final class DonoraConstants {
   static const String storageKeyCampaigns = 'donora_campaigns_v1';
   static const String storageKeyDonations = 'donora_donations_v1';
   static const String storageKeySettings = 'donora_settings_v1';
+  static const String storageKeyUsers = 'donora_users_v1';
+  static const String storageKeySession = 'donora_session_v1';
+}
+
+enum AuthMethod {
+  email('Email'),
+  phone('Phone');
+
+  const AuthMethod(this.label);
+
+  final String label;
 }
 
 enum CampaignCategory {

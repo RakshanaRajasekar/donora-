@@ -32,12 +32,59 @@ abstract final class DonoraValidators {
     return null;
   }
 
-  static String? phone(String? value) {
+  static String? phone(String? value, {bool required = false}) {
     final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return null;
-    final digits = trimmed.replaceAll(RegExp(r'\D'), '');
+    if (trimmed.isEmpty) {
+      return required ? 'Phone number is required' : null;
+    }
+    final digits = normalizePhone(trimmed);
     if (digits.length < 7 || digits.length > 15) {
-      return 'Enter a valid phone number';
+      return 'Enter a valid phone number (7-15 digits)';
+    }
+    return null;
+  }
+
+  static String normalizeEmail(String value) => value.trim().toLowerCase();
+
+  static String normalizePhone(String value) =>
+      value.replaceAll(RegExp(r'\D'), '');
+
+  static int passwordStrengthScore(String password) {
+    if (password.isEmpty) return 0;
+    var score = 0;
+    if (password.length >= 8) score++;
+    if (RegExp(r'[A-Z]').hasMatch(password)) score++;
+    if (RegExp(r'[a-z]').hasMatch(password)) score++;
+    if (RegExp(r'\d').hasMatch(password)) score++;
+    if (RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/~`]').hasMatch(password)) {
+      score++;
+    }
+    return score;
+  }
+
+  static String? strongPassword(String? value) {
+    final password = value ?? '';
+    if (password.isEmpty) return 'Password is required';
+    if (password.length < 8) return 'Use at least 8 characters';
+    if (!RegExp(r'[A-Z]').hasMatch(password)) {
+      return 'Include at least one uppercase letter';
+    }
+    if (!RegExp(r'[a-z]').hasMatch(password)) {
+      return 'Include at least one lowercase letter';
+    }
+    if (!RegExp(r'\d').hasMatch(password)) {
+      return 'Include at least one number';
+    }
+    if (!RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/~`]').hasMatch(password)) {
+      return 'Include at least one special character';
+    }
+    return null;
+  }
+
+  static String? otpCode(String? value) {
+    final digits = (value ?? '').trim();
+    if (digits.length != 6 || int.tryParse(digits) == null) {
+      return 'Enter the 6-digit verification code';
     }
     return null;
   }

@@ -4,17 +4,38 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:donora/app.dart';
 import 'package:donora/providers/donora_store.dart';
+import 'package:donora/widgets/donate_connect_logo.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Donora app renders navigation and switches tabs', (tester) async {
+  testWidgets('Splash screen displays Donate Connect branding and transitions home',
+      (tester) async {
     final store = DonoraStore();
     await store.initialize();
 
     await tester.pumpWidget(DonoraApp(store: store));
+    await tester.pump(const Duration(milliseconds: 1200));
+
+    expect(find.byType(DonateConnectLogo), findsOneWidget);
+    expect(find.text('DONATE CONNECT'), findsOneWidget);
+    expect(find.text('Donora'), findsOneWidget);
+    expect(find.text('Track every gift. Amplify every cause.'), findsOneWidget);
+    expect(find.text('Verified Receipts'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TOTAL VERIFIED RAISED'), findsOneWidget);
+  });
+
+  testWidgets('Donora app renders navigation and switches tabs', (tester) async {
+    final store = DonoraStore();
+    await store.initialize();
+
+    await tester.pumpWidget(DonoraApp(store: store, showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.text('Donora'), findsOneWidget);

@@ -235,6 +235,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   children: [
                     ListTile(
+                      leading: const Icon(Icons.cloud_done_outlined),
+                      title: const Text('Firebase Cloud Sync'),
+                      subtitle: Text(
+                        widget.store.firebase.isAvailable
+                            ? 'Connected: Auth · Firestore · Storage · FCM'
+                            : 'Offline-first mode (add google-services.json to enable cloud sync)',
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
                       leading: const Icon(Icons.admin_panel_settings_outlined),
                       title: const Text('Admin Dashboard'),
                       subtitle: const Text(

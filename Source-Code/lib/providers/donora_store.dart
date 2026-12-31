@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
@@ -12,6 +14,7 @@ import '../models/donation_tracking.dart';
 import '../models/donation_post.dart';
 import '../models/donation_request.dart';
 import '../models/donor.dart';
+import '../services/firebase_service.dart';
 import '../services/seed_data.dart';
 import '../services/storage_service.dart';
 import '../utils/id_generator.dart';
@@ -38,11 +41,17 @@ class CategoryTotal {
 }
 
 class DonoraStore extends ChangeNotifier {
-  DonoraStore({StorageService? storageService})
-      : _storage = storageService ?? StorageService();
+  DonoraStore({
+    StorageService? storageService,
+    FirebaseService? firebaseService,
+  })  : _storage = storageService ?? StorageService(),
+        _firebase = firebaseService ?? FirebaseService();
 
   final StorageService _storage;
+  final FirebaseService _firebase;
   final SpamGuard _spamGuard = SpamGuard(cooldown: const Duration(seconds: 2));
+
+  FirebaseService get firebase => _firebase;
 
   SpamGuard get spamGuard => _spamGuard;
 
@@ -526,6 +535,11 @@ class DonoraStore extends ChangeNotifier {
     _donations = [donation, ..._donations];
     notifyListeners();
     await _storage.saveDonations(_donations);
+    await _firebase.upsertDocument(
+      collection: 'donations',
+      docId: donation.id,
+      data: donation.toJson(),
+    );
     return donation;
   }
 
@@ -581,7 +595,23 @@ class DonoraStore extends ChangeNotifier {
     _donationPosts = [post, ..._donationPosts];
     notifyListeners();
     await _storage.saveDonationPosts(_donationPosts);
+    await _firebase.upsertDocument(
+      collection: 'donation_posts',
+      docId: post.id,
+      data: post.toJson(),
+    );
     return post;
+  }
+
+  Future<String?> uploadDonationPhotoToStorage({
+    required String postId,
+    required String photoId,
+    required Uint8List bytes,
+  }) {
+    return _firebase.uploadBytes(
+      path: 'donation_photos/$postId/$photoId.jpg',
+      bytes: bytes,
+    );
   }
 
   Future<void> updateDonationPost(DonationPost updated) async {
@@ -645,6 +675,11 @@ class DonoraStore extends ChangeNotifier {
     _donationRequests = [request, ..._donationRequests];
     notifyListeners();
     await _storage.saveDonationRequests(_donationRequests);
+    await _firebase.upsertDocument(
+      collection: 'donation_requests',
+      docId: request.id,
+      data: request.toJson(),
+    );
     return request;
   }
 
@@ -838,6 +873,11 @@ class DonoraStore extends ChangeNotifier {
     _complaints = [complaint, ..._complaints];
     notifyListeners();
     await _storage.saveComplaints(_complaints);
+    await _firebase.upsertDocument(
+      collection: 'complaints',
+      docId: complaint.id,
+      data: complaint.toJson(),
+    );
     return complaint;
   }
 

@@ -5,6 +5,8 @@ import 'package:donora/core/constants.dart';
 import 'package:donora/models/donation_post.dart';
 import 'package:donora/providers/donora_store.dart';
 import 'package:donora/services/export_service.dart';
+import 'package:donora/services/firebase_service.dart';
+import 'package:donora/services/messaging_service.dart';
 
 void main() {
   setUp(() {
@@ -349,5 +351,18 @@ void main() {
       reporterName: 'Ananya Sharma',
     );
     expect(rapidDuplicate.allowed, isFalse);
+  });
+
+  test('FirebaseService and MessagingService fall back safely when unconfigured',
+      () async {
+    final firebase = FirebaseService();
+    final available = await firebase.initialize();
+    expect(firebase.isInitialized, isTrue);
+    expect(available, isFalse);
+
+    final messaging = MessagingService(firebaseService: firebase);
+    await messaging.initialize();
+    expect(messaging.fcmToken, isNull);
+    await messaging.dispose();
   });
 }

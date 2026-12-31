@@ -8,6 +8,7 @@ import '../core/validators.dart';
 import '../models/user_account.dart';
 import '../utils/id_generator.dart';
 import '../utils/password_hasher.dart';
+import 'firebase_service.dart';
 
 class AuthResult {
   const AuthResult({
@@ -24,8 +25,13 @@ class AuthResult {
 }
 
 class AuthService extends ChangeNotifier {
+  AuthService({FirebaseService? firebaseService})
+      : _firebase = firebaseService ?? FirebaseService();
+
   static const int maxFailedAttempts = 5;
   static const Duration lockoutDuration = Duration(seconds: 30);
+
+  final FirebaseService _firebase;
 
   List<UserAccount> _users = [];
   UserAccount? _currentUser;
@@ -162,6 +168,11 @@ class AuthService extends ChangeNotifier {
 
     _users = [..._users, user];
     await _saveUsers();
+    await _firebase.syncRegister(
+      email: normalizedEmail,
+      password: password,
+      displayName: cleanName,
+    );
 
     if (requireVerification) {
       final code = _issueOtp(user.id);
@@ -255,6 +266,7 @@ class AuthService extends ChangeNotifier {
     _failedAttempts = 0;
     _lockoutUntil = null;
     await _startSession(user, remember: rememberMe);
+    await _firebase.syncSignIn(email: user.email, password: password);
     return AuthResult(success: true, user: user);
   }
 
@@ -447,6 +459,7 @@ class AuthService extends ChangeNotifier {
   Future<void> signOut() async {
     _currentUser = null;
     _activeSessionToken = null;
+    await _firebase.syncSignOut();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(DonoraConstants.storageKeySession);
     notifyListeners();

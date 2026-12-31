@@ -96,6 +96,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Donora'), findsOneWidget);
+    expect(find.byKey(const ValueKey('dashboard_search_field')), findsOneWidget);
+    expect(find.text('Donation Categories'), findsOneWidget);
+    expect(find.text('Donation Requests'), findsOneWidget);
+    expect(find.text('Recent Donations'), findsOneWidget);
     expect(find.text('TOTAL VERIFIED RAISED'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Donations'), findsOneWidget);

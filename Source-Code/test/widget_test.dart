@@ -235,5 +235,13 @@ void main() {
     expect(find.text('How to Donate Food Safely'), findsOneWidget);
     expect(find.text('Donation Guides'), findsOneWidget);
     expect(find.text('Available Donations'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('open_search_filters_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Search Filters'), findsOneWidget);
+    expect(find.text('Category'), findsOneWidget);
+    expect(find.text('Location'), findsOneWidget);
+    expect(find.text('Date'), findsOneWidget);
+    expect(find.text('Availability'), findsOneWidget);
   });
 }

@@ -14,12 +14,13 @@ import '../../widgets/progress_bar.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/status_badge.dart';
 import '../campaigns/campaign_detail_screen.dart';
-import '../campaigns/campaign_form_screen.dart';
 import '../donations/donation_detail_screen.dart';
 import '../donations/donation_form_screen.dart';
 import '../posts/donation_post_screen.dart';
 import '../posts/donation_posts_feed_screen.dart';
 import '../project/project_details_screen.dart';
+import '../requests/donation_request_screen.dart';
+import '../requests/donation_requests_feed_screen.dart';
 import '../settings/settings_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -322,7 +323,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: OutlinedButton.icon(
                         onPressed: () => AppRoutes.pushModal(
                           context,
-                          CampaignFormScreen(store: store),
+                          DonationRequestScreen(
+                            store: store,
+                            requesterName: userName,
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
@@ -455,8 +459,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           // Donation Requests Section
           _SectionHeader(
             title: 'Donation Requests',
-            actionLabel: 'See all',
-            onAction: () => widget.onNavigateTab(2),
+            actionLabel: 'Requests (${store.donationRequests.length})',
+            onAction: () => AppRoutes.push(
+              context,
+              DonationRequestsFeedScreen(
+                store: store,
+                requesterName: userName,
+              ),
+            ),
           ),
           const SizedBox(height: 8),
           if (visibleRequests.isEmpty)

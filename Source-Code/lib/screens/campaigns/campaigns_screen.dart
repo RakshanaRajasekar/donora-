@@ -5,6 +5,7 @@ import '../../providers/donora_store.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/campaign_card.dart';
 import '../../widgets/empty_state_view.dart';
+import '../requests/donation_requests_feed_screen.dart';
 import 'campaign_detail_screen.dart';
 import 'campaign_form_screen.dart';
 
@@ -51,6 +52,14 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
       appBar: AppBar(
         title: const Text('Campaigns'),
         actions: [
+          IconButton(
+            tooltip: 'Donation Requests',
+            onPressed: () => AppRoutes.push(
+              context,
+              DonationRequestsFeedScreen(store: store),
+            ),
+            icon: const Icon(Icons.volunteer_activism_outlined),
+          ),
           PopupMenuButton<CampaignStatus?>(
             tooltip: 'Filter by status',
             icon: Icon(

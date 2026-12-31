@@ -165,4 +165,36 @@ void main() {
     expect(find.byKey(const ValueKey('post_quantity_field')), findsOneWidget);
     expect(find.byKey(const ValueKey('post_location_field')), findsOneWidget);
   });
+
+  testWidgets('Donation request page renders need, description, quantity, and location',
+      (tester) async {
+    final store = DonoraStore();
+    final auth = AuthService();
+    await store.initialize();
+    await auth.initialize();
+
+    await tester.pumpWidget(
+      DonoraApp(
+        store: store,
+        authService: auth,
+        showSplash: false,
+        showWelcome: false,
+        requireAuth: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Request Help'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Submit Donation Request'), findsWidgets);
+    expect(find.byKey(const ValueKey('request_title_field')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('request_description_field')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('request_quantity_field')), findsOneWidget);
+    expect(find.byKey(const ValueKey('request_location_field')), findsOneWidget);
+    expect(find.text('Urgency Level'), findsOneWidget);
+  });
 }

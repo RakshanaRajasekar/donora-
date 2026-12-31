@@ -19,6 +19,27 @@ abstract final class DonoraConstants {
   static const String storageKeyTrackings = 'donora_trackings_v1';
   static const String storageKeyNotifications = 'donora_notifications_v1';
   static const String storageKeyCommunityActivities = 'donora_community_activities_v1';
+  static const String storageKeyComplaints = 'donora_complaints_v1';
+}
+
+enum ComplaintStatus {
+  open('Open', Color(0xFFC04B56), Icons.report_problem_outlined),
+  inReview('In Review', Color(0xFFD9772B), Icons.manage_search_outlined),
+  resolved('Resolved', Color(0xFF1F8A5B), Icons.check_circle_outline),
+  dismissed('Dismissed', Color(0xFF5D737E), Icons.cancel_outlined);
+
+  const ComplaintStatus(this.label, this.color, this.icon);
+
+  final String label;
+  final Color color;
+  final IconData icon;
+
+  static ComplaintStatus fromName(String? value) {
+    return ComplaintStatus.values.firstWhere(
+      (item) => item.name == value,
+      orElse: () => ComplaintStatus.open,
+    );
+  }
 }
 
 enum NotificationType {

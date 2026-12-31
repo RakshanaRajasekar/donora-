@@ -43,6 +43,7 @@ class AuthService extends ChangeNotifier {
   bool get initialized => _initialized;
   bool get isAuthenticated => _currentUser != null;
   UserAccount? get currentUser => _currentUser;
+  List<UserAccount> get users => List.unmodifiable(_users);
   int get registeredUserCount => _users.length;
   int get failedAttempts => _failedAttempts;
 
@@ -419,6 +420,28 @@ class AuthService extends ChangeNotifier {
       user: updated,
       message: 'Profile updated successfully.',
     );
+  }
+
+  Future<void> toggleUserVerified(String userId) async {
+    _users = [
+      for (final u in _users)
+        u.id == userId ? u.copyWith(isVerified: !u.isVerified) : u,
+    ];
+    if (_currentUser?.id == userId) {
+      _currentUser = _findById(userId);
+    }
+    await _saveUsers();
+    notifyListeners();
+  }
+
+  Future<void> deleteUser(String userId) async {
+    _users = _users.where((u) => u.id != userId).toList();
+    if (_currentUser?.id == userId) {
+      await signOut();
+    } else {
+      await _saveUsers();
+      notifyListeners();
+    }
   }
 
   Future<void> signOut() async {

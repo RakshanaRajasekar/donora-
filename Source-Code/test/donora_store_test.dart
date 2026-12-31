@@ -295,4 +295,35 @@ void main() {
     await reloaded.initialize();
     expect(reloaded.unreadNotificationCount, 0);
   });
+
+  test('DonoraStore manages and persists complaints for Admin Dashboard',
+      () async {
+    final store = DonoraStore();
+    await store.initialize();
+    final initialCount = store.complaints.length;
+    expect(initialCount, greaterThan(0));
+
+    final created = await store.addComplaint(
+      subject: 'Late Pickup',
+      description: 'Pickup arrived 1 hour late.',
+      reporterName: 'Ananya Sharma',
+      targetLabel: 'TRK-2026-101',
+    );
+    expect(store.complaints.length, initialCount + 1);
+
+    await store.updateComplaintStatus(
+      created.id,
+      ComplaintStatus.resolved,
+      resolutionNote: 'Confirmed with volunteer.',
+    );
+
+    final reloaded = DonoraStore();
+    await reloaded.initialize();
+    final match = reloaded.complaints.firstWhere((c) => c.id == created.id);
+    expect(match.status, ComplaintStatus.resolved);
+    expect(match.resolutionNote, 'Confirmed with volunteer.');
+
+    await reloaded.deleteComplaint(created.id);
+    expect(reloaded.complaints.length, initialCount);
+  });
 }

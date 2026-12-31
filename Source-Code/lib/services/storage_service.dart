@@ -8,6 +8,7 @@ import '../models/app_settings.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
 import '../models/chat_message.dart';
+import '../models/complaint.dart';
 import '../models/donation_connection.dart';
 import '../models/donation_tracking.dart';
 import '../models/donation_post.dart';
@@ -25,6 +26,7 @@ class StorageSnapshot {
     required this.messages,
     required this.trackings,
     required this.notifications,
+    required this.complaints,
     required this.settings,
     required this.hasStoredData,
     required this.hasStoredPosts,
@@ -33,6 +35,7 @@ class StorageSnapshot {
     required this.hasStoredMessages,
     required this.hasStoredTrackings,
     required this.hasStoredNotifications,
+    required this.hasStoredComplaints,
   });
 
   final List<Donor> donors;
@@ -44,6 +47,7 @@ class StorageSnapshot {
   final List<ChatMessage> messages;
   final List<DonationTracking> trackings;
   final List<AppNotification> notifications;
+  final List<Complaint> complaints;
   final AppSettings settings;
   final bool hasStoredData;
   final bool hasStoredPosts;
@@ -52,6 +56,7 @@ class StorageSnapshot {
   final bool hasStoredMessages;
   final bool hasStoredTrackings;
   final bool hasStoredNotifications;
+  final bool hasStoredComplaints;
 }
 
 class StorageService {
@@ -107,6 +112,12 @@ class StorageService {
       prefs.getString(DonoraConstants.storageKeyNotifications),
       AppNotification.fromJson,
     );
+    final hasComplaints =
+        prefs.containsKey(DonoraConstants.storageKeyComplaints);
+    final complaints = _decodeList(
+      prefs.getString(DonoraConstants.storageKeyComplaints),
+      Complaint.fromJson,
+    );
     final settings = _decodeSettings(prefs.getString(DonoraConstants.storageKeySettings));
 
     return StorageSnapshot(
@@ -119,6 +130,7 @@ class StorageService {
       messages: messages,
       trackings: trackings,
       notifications: notifications,
+      complaints: complaints,
       settings: settings,
       hasStoredData: hasAny,
       hasStoredPosts: hasPosts,
@@ -127,6 +139,7 @@ class StorageService {
       hasStoredMessages: hasMessages,
       hasStoredTrackings: hasTrackings,
       hasStoredNotifications: hasNotifications,
+      hasStoredComplaints: hasComplaints,
     );
   }
 
@@ -185,6 +198,12 @@ class StorageService {
     await prefs.setString(DonoraConstants.storageKeyNotifications, payload);
   }
 
+  Future<void> saveComplaints(List<Complaint> complaints) async {
+    final prefs = await SharedPreferences.getInstance();
+    final payload = jsonEncode(complaints.map((c) => c.toJson()).toList());
+    await prefs.setString(DonoraConstants.storageKeyComplaints, payload);
+  }
+
   Future<void> saveSettings(AppSettings settings) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(DonoraConstants.storageKeySettings, jsonEncode(settings.toJson()));
@@ -200,6 +219,7 @@ class StorageService {
     List<ChatMessage>? messages,
     List<DonationTracking>? trackings,
     List<AppNotification>? notifications,
+    List<Complaint>? complaints,
     required AppSettings settings,
   }) async {
     await Future.wait([
@@ -212,6 +232,7 @@ class StorageService {
       if (messages != null) saveMessages(messages),
       if (trackings != null) saveTrackings(trackings),
       if (notifications != null) saveNotifications(notifications),
+      if (complaints != null) saveComplaints(complaints),
       saveSettings(settings),
     ]);
   }

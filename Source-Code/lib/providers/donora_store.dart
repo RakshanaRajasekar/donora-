@@ -6,6 +6,7 @@ import '../models/app_settings.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
 import '../models/chat_message.dart';
+import '../models/complaint.dart';
 import '../models/donation_connection.dart';
 import '../models/donation_tracking.dart';
 import '../models/donation_post.dart';
@@ -50,6 +51,7 @@ class DonoraStore extends ChangeNotifier {
   List<ChatMessage> _messages = [];
   List<DonationTracking> _trackings = [];
   List<AppNotification> _notifications = [];
+  List<Complaint> _complaints = [];
   AppSettings _settings = const AppSettings();
   bool _initialized = false;
   bool _isLoading = false;
@@ -119,6 +121,20 @@ class DonoraStore extends ChangeNotifier {
   int get unreadNotificationCount =>
       _notifications.where((n) => !n.isRead).length;
 
+  List<Complaint> get complaints {
+    final copy = List<Complaint>.from(_complaints);
+    copy.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List.unmodifiable(copy);
+  }
+
+  int get openComplaintCount => _complaints
+      .where(
+        (c) =>
+            c.status == ComplaintStatus.open ||
+            c.status == ComplaintStatus.inReview,
+      )
+      .length;
+
   Map<String, Donor> get donorsById => {
         for (final donor in _donors) donor.id: donor,
       };
@@ -155,6 +171,9 @@ class DonoraStore extends ChangeNotifier {
       _notifications = snapshot.hasStoredNotifications
           ? snapshot.notifications
           : SeedData.notifications();
+      _complaints = snapshot.hasStoredComplaints
+          ? snapshot.complaints
+          : SeedData.complaints();
       _settings = snapshot.settings;
       if (!snapshot.hasStoredPosts) {
         await _storage.saveDonationPosts(_donationPosts);
@@ -174,6 +193,9 @@ class DonoraStore extends ChangeNotifier {
       if (!snapshot.hasStoredNotifications) {
         await _storage.saveNotifications(_notifications);
       }
+      if (!snapshot.hasStoredComplaints) {
+        await _storage.saveComplaints(_complaints);
+      }
     } else {
       _donors = SeedData.donors();
       _campaigns = SeedData.campaigns();
@@ -184,6 +206,7 @@ class DonoraStore extends ChangeNotifier {
       _messages = SeedData.chatMessages();
       _trackings = SeedData.trackings();
       _notifications = SeedData.notifications();
+      _complaints = SeedData.complaints();
       _settings = snapshot.settings;
       await _storage.saveAll(
         donors: _donors,
@@ -195,6 +218,7 @@ class DonoraStore extends ChangeNotifier {
         messages: _messages,
         trackings: _trackings,
         notifications: _notifications,
+        complaints: _complaints,
         settings: _settings,
       );
     }
@@ -789,6 +813,52 @@ class DonoraStore extends ChangeNotifier {
     _notifications = _notifications.where((n) => n.id != id).toList();
     notifyListeners();
     await _storage.saveNotifications(_notifications);
+  }
+
+  Future<Complaint> addComplaint({
+    required String subject,
+    required String description,
+    required String reporterName,
+    String targetLabel = 'General',
+  }) async {
+    final complaint = Complaint(
+      id: IdGenerator.nextId('cmp'),
+      subject: subject.trim(),
+      description: description.trim(),
+      reporterName:
+          reporterName.trim().isEmpty ? 'Community Member' : reporterName.trim(),
+      targetLabel: targetLabel.trim().isEmpty ? 'General' : targetLabel.trim(),
+      createdAt: DateTime.now(),
+      status: ComplaintStatus.open,
+    );
+    _complaints = [complaint, ..._complaints];
+    notifyListeners();
+    await _storage.saveComplaints(_complaints);
+    return complaint;
+  }
+
+  Future<void> updateComplaintStatus(
+    String id,
+    ComplaintStatus status, {
+    String? resolutionNote,
+  }) async {
+    _complaints = [
+      for (final c in _complaints)
+        c.id == id
+            ? c.copyWith(
+                status: status,
+                resolutionNote: resolutionNote ?? c.resolutionNote,
+              )
+            : c,
+    ];
+    notifyListeners();
+    await _storage.saveComplaints(_complaints);
+  }
+
+  Future<void> deleteComplaint(String id) async {
+    _complaints = _complaints.where((c) => c.id != id).toList();
+    notifyListeners();
+    await _storage.saveComplaints(_complaints);
   }
 
   Future<void> updateSettings(AppSettings updated) async {

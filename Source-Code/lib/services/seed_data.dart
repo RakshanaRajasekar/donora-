@@ -3,6 +3,7 @@ import '../models/campaign.dart';
 import '../models/donation.dart';
 import '../models/app_notification.dart';
 import '../models/chat_message.dart';
+import '../models/complaint.dart';
 import '../models/donation_connection.dart';
 import '../models/donation_tracking.dart';
 import '../models/donation_post.dart';
@@ -631,6 +632,44 @@ abstract final class SeedData {
         body: 'TRK-2026-101 is now In Progress — volunteer en route.',
         createdAt: base.subtract(const Duration(hours: 8)),
         isRead: true,
+      ),
+    ];
+  }
+
+  static List<Complaint> complaints({DateTime? now}) {
+    final base = now ?? DateTime.now();
+    return [
+      Complaint(
+        id: 'cmp_1',
+        subject: 'Delayed Pickup Coordination',
+        description:
+            'Volunteer arrived 2 hours after the scheduled pickup window for ration packs.',
+        reporterName: 'Ananya Sharma',
+        targetLabel: 'Pickup · TRK-2026-101',
+        createdAt: base.subtract(const Duration(hours: 4)),
+        status: ComplaintStatus.open,
+      ),
+      Complaint(
+        id: 'cmp_2',
+        subject: 'Unclear Item Quantity Listed',
+        description:
+            'Post description mentioned 20 books but only 12 were available at drop-off.',
+        reporterName: 'Vidya Learning Circle',
+        targetLabel: 'Post · High School Books',
+        createdAt: base.subtract(const Duration(days: 1)),
+        status: ComplaintStatus.inReview,
+        resolutionNote: 'Contacted donor to update remaining quantity.',
+      ),
+      Complaint(
+        id: 'cmp_3',
+        subject: 'Duplicate Receipt Entry',
+        description:
+            'Same bank transfer reference was logged twice in the ledger.',
+        reporterName: 'Meera Nair',
+        targetLabel: 'Donation · DNR-202608-1002',
+        createdAt: base.subtract(const Duration(days: 3)),
+        status: ComplaintStatus.resolved,
+        resolutionNote: 'Duplicate entry marked as Refunded.',
       ),
     ];
   }

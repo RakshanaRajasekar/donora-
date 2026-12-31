@@ -2,6 +2,7 @@ import '../core/constants.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
 import '../models/donation_post.dart';
+import '../models/donation_request.dart';
 import '../models/donor.dart';
 
 abstract final class SeedData {
@@ -378,6 +379,64 @@ abstract final class SeedData {
             caption: 'Grades 9 to 12',
           ),
         ],
+      ),
+    ];
+  }
+
+  static List<DonationRequest> donationRequests({DateTime? now}) {
+    final base = now ?? DateTime.now();
+    return [
+      DonationRequest(
+        id: 'req_1',
+        title: 'Dry Ration Kits for 15 Families',
+        description:
+            'Seeking rice, pulses, cooking oil, and wheat flour for daily-wage families affected by seasonal rains.',
+        category: CampaignCategory.food,
+        quantity: 15,
+        fulfilledQuantity: 6,
+        unit: 'packets',
+        urgency: RequestUrgency.critical,
+        location: 'Mylapore, Chennai',
+        landmark: 'Near Community Shelter Hall',
+        contactPhone: '+91 94440 77821',
+        requesterName: 'Harbor Relief Volunteers',
+        neededBy: base.add(const Duration(days: 5)),
+        createdAt: base.subtract(const Duration(hours: 10)),
+        status: DonationRequestStatus.partiallyFulfilled,
+      ),
+      DonationRequest(
+        id: 'req_2',
+        title: 'Notebooks & Stationery for Grade 6–8',
+        description:
+            'Ruled notebooks, pens, geometry boxes, and school bags needed before the new term starts.',
+        category: CampaignCategory.educationalMaterials,
+        quantity: 40,
+        fulfilledQuantity: 10,
+        unit: 'sets',
+        urgency: RequestUrgency.high,
+        location: 'Whitefield, Bengaluru',
+        landmark: 'Government Middle School',
+        requesterName: 'Vidya Learning Circle',
+        neededBy: base.add(const Duration(days: 12)),
+        createdAt: base.subtract(const Duration(days: 1)),
+        status: DonationRequestStatus.partiallyFulfilled,
+      ),
+      DonationRequest(
+        id: 'req_3',
+        title: 'First-Aid & Basic Medicine Packs',
+        description:
+            'Bandages, antiseptics, ORS sachets, and digital thermometers for our weekly mobile clinic.',
+        category: CampaignCategory.medicalSupplies,
+        quantity: 25,
+        fulfilledQuantity: 0,
+        unit: 'boxes',
+        urgency: RequestUrgency.high,
+        location: 'Dadar West, Mumbai',
+        landmark: 'Opposite Municipal Dispensary',
+        requesterName: 'CareBridge Clinic',
+        neededBy: base.add(const Duration(days: 9)),
+        createdAt: base.subtract(const Duration(days: 2)),
+        status: DonationRequestStatus.open,
       ),
     ];
   }

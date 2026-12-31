@@ -13,6 +13,43 @@ abstract final class DonoraConstants {
   static const String storageKeySession = 'donora_session_v1';
   static const String storageKeyWelcomeSeen = 'donora_has_seen_welcome_v1';
   static const String storageKeyDonationPosts = 'donora_donation_posts_v1';
+  static const String storageKeyDonationRequests = 'donora_donation_requests_v1';
+}
+
+enum RequestUrgency {
+  low('Low', Color(0xFF5D737E)),
+  medium('Medium', Color(0xFF2C6E9B)),
+  high('High', Color(0xFFD9772B)),
+  critical('Critical', Color(0xFFC04B56));
+
+  const RequestUrgency(this.label, this.color);
+
+  final String label;
+  final Color color;
+
+  static RequestUrgency fromName(String? value) {
+    return RequestUrgency.values.firstWhere(
+      (item) => item.name == value,
+      orElse: () => RequestUrgency.medium,
+    );
+  }
+}
+
+enum DonationRequestStatus {
+  open('Open'),
+  partiallyFulfilled('Partial'),
+  fulfilled('Fulfilled');
+
+  const DonationRequestStatus(this.label);
+
+  final String label;
+
+  static DonationRequestStatus fromName(String? value) {
+    return DonationRequestStatus.values.firstWhere(
+      (item) => item.name == value,
+      orElse: () => DonationRequestStatus.open,
+    );
+  }
 }
 
 enum ItemCondition {

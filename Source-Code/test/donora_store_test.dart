@@ -169,4 +169,43 @@ void main() {
     await reloaded.deleteDonationPost(created.id);
     expect(reloaded.donationPosts.length, initialCount);
   });
+
+  test('DonoraStore supports DonationRequest CRUD, fulfillment, and persistence',
+      () async {
+    final store = DonoraStore();
+    await store.initialize();
+    final initialCount = store.donationRequests.length;
+    expect(initialCount, greaterThan(0));
+
+    final req = await store.addDonationRequest(
+      title: 'Winter Blankets for Shelter',
+      description: 'Need clean warm blankets for elderly residents.',
+      category: CampaignCategory.householdItems,
+      quantity: 20,
+      unit: 'items',
+      urgency: RequestUrgency.high,
+      location: 'Mylapore, Chennai',
+      landmark: 'Near Bus Stand',
+      neededBy: DateTime.now().add(const Duration(days: 7)),
+    );
+
+    expect(store.donationRequests.length, initialCount + 1);
+    expect(req.status, DonationRequestStatus.open);
+
+    await store.recordRequestFulfillment(req.id, 8);
+    var updated = store.donationRequests.firstWhere((r) => r.id == req.id);
+    expect(updated.fulfilledQuantity, 8);
+    expect(updated.remainingQuantity, 12);
+    expect(updated.status, DonationRequestStatus.partiallyFulfilled);
+
+    await store.recordRequestFulfillment(req.id, 12);
+    final reloaded = DonoraStore();
+    await reloaded.initialize();
+    updated = reloaded.donationRequests.firstWhere((r) => r.id == req.id);
+    expect(updated.status, DonationRequestStatus.fulfilled);
+    expect(updated.progress, 1.0);
+
+    await reloaded.deleteDonationRequest(req.id);
+    expect(reloaded.donationRequests.length, initialCount);
+  });
 }

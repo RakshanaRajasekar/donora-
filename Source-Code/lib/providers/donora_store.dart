@@ -5,6 +5,7 @@ import '../models/app_settings.dart';
 import '../models/campaign.dart';
 import '../models/donation.dart';
 import '../models/donation_post.dart';
+import '../models/donation_request.dart';
 import '../models/donor.dart';
 import '../services/seed_data.dart';
 import '../services/storage_service.dart';
@@ -40,6 +41,7 @@ class DonoraStore extends ChangeNotifier {
   List<Campaign> _campaigns = [];
   List<Donation> _donations = [];
   List<DonationPost> _donationPosts = [];
+  List<DonationRequest> _donationRequests = [];
   AppSettings _settings = const AppSettings();
   bool _initialized = false;
   bool _isLoading = false;
@@ -60,6 +62,20 @@ class DonoraStore extends ChangeNotifier {
   List<DonationPost> get donationPosts {
     final copy = List<DonationPost>.from(_donationPosts);
     copy.sort((a, b) => b.postedAt.compareTo(a.postedAt));
+    return List.unmodifiable(copy);
+  }
+
+  List<DonationRequest> get donationRequests {
+    final copy = List<DonationRequest>.from(_donationRequests);
+    copy.sort((a, b) {
+      if (a.status != b.status) {
+        if (a.status == DonationRequestStatus.fulfilled) return 1;
+        if (b.status == DonationRequestStatus.fulfilled) return -1;
+      }
+      final urgCompare = b.urgency.index.compareTo(a.urgency.index);
+      if (urgCompare != 0) return urgCompare;
+      return a.neededBy.compareTo(b.neededBy);
+    });
     return List.unmodifiable(copy);
   }
 
@@ -84,21 +100,29 @@ class DonoraStore extends ChangeNotifier {
       _donationPosts = snapshot.hasStoredPosts
           ? snapshot.donationPosts
           : SeedData.donationPosts();
+      _donationRequests = snapshot.hasStoredRequests
+          ? snapshot.donationRequests
+          : SeedData.donationRequests();
       _settings = snapshot.settings;
       if (!snapshot.hasStoredPosts) {
         await _storage.saveDonationPosts(_donationPosts);
+      }
+      if (!snapshot.hasStoredRequests) {
+        await _storage.saveDonationRequests(_donationRequests);
       }
     } else {
       _donors = SeedData.donors();
       _campaigns = SeedData.campaigns();
       _donations = SeedData.donations();
       _donationPosts = SeedData.donationPosts();
+      _donationRequests = SeedData.donationRequests();
       _settings = snapshot.settings;
       await _storage.saveAll(
         donors: _donors,
         campaigns: _campaigns,
         donations: _donations,
         donationPosts: _donationPosts,
+        donationRequests: _donationRequests,
         settings: _settings,
       );
     }
@@ -486,6 +510,82 @@ class DonoraStore extends ChangeNotifier {
     await _storage.saveDonationPosts(_donationPosts);
   }
 
+  Future<DonationRequest> addDonationRequest({
+    required String title,
+    required String description,
+    required CampaignCategory category,
+    required int quantity,
+    required String unit,
+    required RequestUrgency urgency,
+    required String location,
+    String landmark = '',
+    String contactPhone = '',
+    String requesterName = 'Community Member',
+    required DateTime neededBy,
+  }) async {
+    final request = DonationRequest(
+      id: IdGenerator.nextId('req'),
+      title: title.trim(),
+      description: description.trim(),
+      category: category,
+      quantity: quantity,
+      fulfilledQuantity: 0,
+      unit: unit,
+      urgency: urgency,
+      location: location.trim(),
+      landmark: landmark.trim(),
+      contactPhone: contactPhone.trim(),
+      requesterName: requesterName.trim().isEmpty
+          ? 'Community Member'
+          : requesterName.trim(),
+      neededBy: neededBy,
+      createdAt: DateTime.now(),
+      status: DonationRequestStatus.open,
+    );
+    _donationRequests = [request, ..._donationRequests];
+    notifyListeners();
+    await _storage.saveDonationRequests(_donationRequests);
+    return request;
+  }
+
+  Future<void> updateDonationRequest(DonationRequest updated) async {
+    _donationRequests = [
+      for (final r in _donationRequests) r.id == updated.id ? updated : r,
+    ];
+    notifyListeners();
+    await _storage.saveDonationRequests(_donationRequests);
+  }
+
+  Future<void> recordRequestFulfillment(String requestId, int amountAdded) async {
+    if (amountAdded <= 0) return;
+    _donationRequests = [
+      for (final r in _donationRequests)
+        if (r.id == requestId)
+          () {
+            final nextFulfilled =
+                (r.fulfilledQuantity + amountAdded).clamp(0, r.quantity);
+            final nextStatus = nextFulfilled >= r.quantity
+                ? DonationRequestStatus.fulfilled
+                : DonationRequestStatus.partiallyFulfilled;
+            return r.copyWith(
+              fulfilledQuantity: nextFulfilled,
+              status: nextStatus,
+            );
+          }()
+        else
+          r,
+    ];
+    notifyListeners();
+    await _storage.saveDonationRequests(_donationRequests);
+  }
+
+  Future<void> deleteDonationRequest(String requestId) async {
+    _donationRequests =
+        _donationRequests.where((r) => r.id != requestId).toList();
+    notifyListeners();
+    await _storage.saveDonationRequests(_donationRequests);
+  }
+
   Future<void> updateSettings(AppSettings updated) async {
     _settings = updated;
     notifyListeners();
@@ -497,12 +597,14 @@ class DonoraStore extends ChangeNotifier {
     _campaigns = SeedData.campaigns();
     _donations = SeedData.donations();
     _donationPosts = SeedData.donationPosts();
+    _donationRequests = SeedData.donationRequests();
     notifyListeners();
     await _storage.saveAll(
       donors: _donors,
       campaigns: _campaigns,
       donations: _donations,
       donationPosts: _donationPosts,
+      donationRequests: _donationRequests,
       settings: _settings,
     );
   }
@@ -512,12 +614,14 @@ class DonoraStore extends ChangeNotifier {
     _campaigns = [];
     _donations = [];
     _donationPosts = [];
+    _donationRequests = [];
     notifyListeners();
     await _storage.saveAll(
       donors: _donors,
       campaigns: _campaigns,
       donations: _donations,
       donationPosts: _donationPosts,
+      donationRequests: _donationRequests,
       settings: _settings,
     );
   }

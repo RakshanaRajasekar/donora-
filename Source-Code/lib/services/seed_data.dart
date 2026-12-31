@@ -73,10 +73,10 @@ abstract final class SeedData {
     return [
       Campaign(
         id: 'camp_1',
-        title: 'Clean Water Wells 2026',
+        title: 'Community Food & Meal Kits',
         description:
-            'Building solar-powered community water purification units for 12 rural villages.',
-        category: CampaignCategory.foodWater,
+            'Distributing nutritious dry ration packs and daily warm meals to families in need.',
+        category: CampaignCategory.food,
         goalAmount: 15000,
         startDate: base.subtract(const Duration(days: 90)),
         endDate: base.add(const Duration(days: 42)),
@@ -85,10 +85,10 @@ abstract final class SeedData {
       ),
       Campaign(
         id: 'camp_2',
-        title: 'Girls STEM Scholarships',
+        title: 'Student Educational Materials',
         description:
-            'Providing tuition, tablets, and mentorship for 40 first-generation college students.',
-        category: CampaignCategory.education,
+            'Providing notebooks, backpacks, stationery kits, and lab tools for 120 rural students.',
+        category: CampaignCategory.educationalMaterials,
         goalAmount: 12000,
         startDate: base.subtract(const Duration(days: 110)),
         endDate: base.add(const Duration(days: 65)),
@@ -96,10 +96,10 @@ abstract final class SeedData {
       ),
       Campaign(
         id: 'camp_3',
-        title: 'Mobile Health Clinics',
+        title: 'Essential Medical Supplies',
         description:
-            'Weekly preventive checkups, maternal care, and essential medicines for underserved wards.',
-        category: CampaignCategory.healthcare,
+            'Stocking local community clinics with first-aid kits, medicines, and maternal care supplies.',
+        category: CampaignCategory.medicalSupplies,
         goalAmount: 10000,
         startDate: base.subtract(const Duration(days: 75)),
         endDate: base.add(const Duration(days: 24)),
@@ -108,10 +108,10 @@ abstract final class SeedData {
       ),
       Campaign(
         id: 'camp_4',
-        title: 'Urban Tree Canopy Drive',
+        title: 'Winter Clothes Drive',
         description:
-            'Planting and maintaining 2,500 native shade trees across schools and transit corridors.',
-        category: CampaignCategory.environment,
+            'Collecting clean coats, blankets, and everyday clothing for shelters and senior homes.',
+        category: CampaignCategory.clothes,
         goalAmount: 6000,
         startDate: base.subtract(const Duration(days: 140)),
         endDate: base.subtract(const Duration(days: 10)),
@@ -119,13 +119,35 @@ abstract final class SeedData {
       ),
       Campaign(
         id: 'camp_5',
-        title: 'Coastal Relief Kits',
+        title: 'Shelter Household Essentials',
         description:
-            'Emergency dry rations, hygiene packs, and shelter tarps pre-positioned for storm season.',
-        category: CampaignCategory.disasterRelief,
+            'Supplying cookware, bedding, solar lamps, and hygiene kits for displaced families.',
+        category: CampaignCategory.householdItems,
         goalAmount: 8000,
         startDate: base.subtract(const Duration(days: 40)),
         endDate: base.add(const Duration(days: 18)),
+        status: CampaignStatus.active,
+      ),
+      Campaign(
+        id: 'camp_6',
+        title: 'Neighborhood Library Books',
+        description:
+            'Gathering storybooks, exam guides, and reference books for three youth reading rooms.',
+        category: CampaignCategory.books,
+        goalAmount: 5000,
+        startDate: base.subtract(const Duration(days: 30)),
+        endDate: base.add(const Duration(days: 50)),
+        status: CampaignStatus.active,
+      ),
+      Campaign(
+        id: 'camp_7',
+        title: 'General Community Support',
+        description:
+            'Flexible support covering transport, packaging, and miscellaneous urgent neighborhood needs.',
+        category: CampaignCategory.others,
+        goalAmount: 4000,
+        startDate: base.subtract(const Duration(days: 20)),
+        endDate: base.add(const Duration(days: 75)),
         status: CampaignStatus.active,
       ),
     ];

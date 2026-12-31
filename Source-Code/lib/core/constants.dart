@@ -24,12 +24,25 @@ enum AuthMethod {
 }
 
 enum CampaignCategory {
-  education('Education', Icons.school_outlined, Color(0xFF2C6E9B)),
-  healthcare('Healthcare', Icons.medical_services_outlined, Color(0xFFC04B56)),
-  foodWater('Food & Water', Icons.water_drop_outlined, Color(0xFF0E7C66)),
-  disasterRelief('Disaster Relief', Icons.volunteer_activism_outlined, Color(0xFFD9772B)),
-  environment('Environment', Icons.eco_outlined, Color(0xFF3E8E41)),
-  community('Community', Icons.groups_outlined, Color(0xFF6B5B95));
+  food('Food', Icons.restaurant_outlined, Color(0xFF0E7C66)),
+  clothes('Clothes', Icons.checkroom_outlined, Color(0xFF6B5B95)),
+  books('Books', Icons.menu_book_outlined, Color(0xFF2C6E9B)),
+  educationalMaterials(
+    'Educational Materials',
+    Icons.school_outlined,
+    Color(0xFF1E88A8),
+  ),
+  householdItems(
+    'Household Items',
+    Icons.chair_outlined,
+    Color(0xFFD9772B),
+  ),
+  medicalSupplies(
+    'Medical Supplies',
+    Icons.medical_services_outlined,
+    Color(0xFFC04B56),
+  ),
+  others('Others', Icons.category_outlined, Color(0xFF5D737E));
 
   const CampaignCategory(this.label, this.icon, this.color);
 
@@ -38,10 +51,17 @@ enum CampaignCategory {
   final Color color;
 
   static CampaignCategory fromName(String? value) {
-    return CampaignCategory.values.firstWhere(
-      (item) => item.name == value,
-      orElse: () => CampaignCategory.community,
-    );
+    return switch (value) {
+      'foodWater' => CampaignCategory.food,
+      'education' => CampaignCategory.educationalMaterials,
+      'healthcare' => CampaignCategory.medicalSupplies,
+      'disasterRelief' => CampaignCategory.householdItems,
+      'environment' || 'community' => CampaignCategory.others,
+      _ => CampaignCategory.values.firstWhere(
+          (item) => item.name == value,
+          orElse: () => CampaignCategory.others,
+        ),
+    };
   }
 }
 

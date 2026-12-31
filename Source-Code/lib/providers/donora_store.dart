@@ -236,7 +236,7 @@ class DonoraStore extends ChangeNotifier {
     for (final donation in _donations) {
       if (donation.status != DonationStatus.completed) continue;
       final category =
-          campLookup[donation.campaignId]?.category ?? CampaignCategory.community;
+          campLookup[donation.campaignId]?.category ?? CampaignCategory.others;
       map[category] = (map[category] ?? 0) + donation.amount;
     }
     final list = map.entries

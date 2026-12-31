@@ -50,7 +50,7 @@ void main() {
     final campaign = await store.addCampaign(
       title: 'School Library Drive',
       description: 'Books for 3 community schools',
-      category: CampaignCategory.education,
+      category: CampaignCategory.books,
       goalAmount: 2000,
       startDate: DateTime.now(),
       endDate: DateTime.now().add(const Duration(days: 30)),
@@ -94,5 +94,35 @@ void main() {
     await store.deleteDonor(donor.id);
     expect(store.donors, isEmpty);
     expect(store.donations, isEmpty);
+  });
+
+  test('CampaignCategory supports all 7 item categories and legacy aliases', () {
+    final labels = CampaignCategory.values.map((c) => c.label).toList();
+    expect(
+      labels,
+      equals([
+        'Food',
+        'Clothes',
+        'Books',
+        'Educational Materials',
+        'Household Items',
+        'Medical Supplies',
+        'Others',
+      ]),
+    );
+    expect(CampaignCategory.fromName('foodWater'), CampaignCategory.food);
+    expect(
+      CampaignCategory.fromName('education'),
+      CampaignCategory.educationalMaterials,
+    );
+    expect(
+      CampaignCategory.fromName('healthcare'),
+      CampaignCategory.medicalSupplies,
+    );
+    expect(
+      CampaignCategory.fromName('disasterRelief'),
+      CampaignCategory.householdItems,
+    );
+    expect(CampaignCategory.fromName('community'), CampaignCategory.others);
   });
 }

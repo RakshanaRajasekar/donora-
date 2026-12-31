@@ -33,7 +33,7 @@ abstract final class ExportService {
       if (!donation.isAnonymous && (donor?.email.isNotEmpty ?? false))
         'Email      : ${donor!.email}',
       'Campaign   : ${campaign?.title ?? 'General Fund'}',
-      'Category   : ${campaign?.category.label ?? 'Community'}',
+      'Category   : ${campaign?.category.label ?? 'Others'}',
       '----------------------------------------',
       'Amount     : $amountStr',
       'Method     : ${donation.paymentMethod.label}',
@@ -83,7 +83,7 @@ abstract final class ExportService {
         donation.isAnonymous ? 'Anonymous' : (donor?.name ?? 'Unknown'),
         donation.isAnonymous ? 'Yes' : 'No',
         campaign?.title ?? 'General Fund',
-        campaign?.category.label ?? 'Community',
+        campaign?.category.label ?? 'Others',
         donation.amount.toStringAsFixed(2),
         currencyCode,
         donation.paymentMethod.label,

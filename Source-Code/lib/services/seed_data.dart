@@ -3,6 +3,7 @@ import '../models/campaign.dart';
 import '../models/donation.dart';
 import '../models/chat_message.dart';
 import '../models/donation_connection.dart';
+import '../models/donation_tracking.dart';
 import '../models/donation_post.dart';
 import '../models/donation_request.dart';
 import '../models/donor.dart';
@@ -512,6 +513,77 @@ abstract final class SeedData {
         text: 'Thank you so much for the warm jackets and blankets! See you at 5 PM.',
         sentAt: base.subtract(const Duration(hours: 18)),
         isFromCurrentUser: false,
+      ),
+    ];
+  }
+
+  static List<DonationTracking> trackings({DateTime? now}) {
+    final base = now ?? DateTime.now();
+    return [
+      DonationTracking(
+        id: 'trk_1',
+        trackingCode: 'TRK-2026-101',
+        itemTitle: 'Fresh Rice & Lentil Grocery Packs',
+        donorName: 'Ananya Sharma',
+        receiverName: 'Harbor Relief Volunteers',
+        quantitySummary: '10 packets',
+        location: 'Indiranagar, Bengaluru',
+        category: CampaignCategory.food,
+        status: TrackingStatus.inProgress,
+        updatedAt: base.subtract(const Duration(hours: 2)),
+        notes: 'Volunteer en route for afternoon pickup.',
+      ),
+      DonationTracking(
+        id: 'trk_2',
+        trackingCode: 'TRK-2026-102',
+        itemTitle: 'Notebooks & Stationery Sets',
+        donorName: 'Daniel Brooks',
+        receiverName: 'Vidya Learning Circle',
+        quantitySummary: '15 sets',
+        location: 'Whitefield, Bengaluru',
+        category: CampaignCategory.educationalMaterials,
+        status: TrackingStatus.accepted,
+        updatedAt: base.subtract(const Duration(hours: 9)),
+        notes: 'Confirmed for Friday morning drop-off.',
+      ),
+      DonationTracking(
+        id: 'trk_3',
+        trackingCode: 'TRK-2026-103',
+        itemTitle: 'First-Aid & Medicine Packs',
+        donorName: 'CareBridge Partner',
+        receiverName: 'Dadar Municipal Clinic',
+        quantitySummary: '25 boxes',
+        location: 'Dadar West, Mumbai',
+        category: CampaignCategory.medicalSupplies,
+        status: TrackingStatus.pending,
+        updatedAt: base.subtract(const Duration(days: 1)),
+        notes: 'Awaiting donor confirmation.',
+      ),
+      DonationTracking(
+        id: 'trk_4',
+        trackingCode: 'TRK-2026-104',
+        itemTitle: 'Warm Jackets & Blankets Bundle',
+        donorName: 'Meera Nair',
+        receiverName: 'Hope Shelter Home',
+        quantitySummary: '14 items',
+        location: 'Anna Nagar, Chennai',
+        category: CampaignCategory.clothes,
+        status: TrackingStatus.completed,
+        updatedAt: base.subtract(const Duration(days: 2)),
+        notes: 'Delivered and verified by shelter manager.',
+      ),
+      DonationTracking(
+        id: 'trk_5',
+        trackingCode: 'TRK-2026-105',
+        itemTitle: 'Household Cookware Set',
+        donorName: 'Lucas Meyer',
+        receiverName: 'City Aid Center',
+        quantitySummary: '4 boxes',
+        location: 'Koregaon Park, Pune',
+        category: CampaignCategory.householdItems,
+        status: TrackingStatus.cancelled,
+        updatedAt: base.subtract(const Duration(days: 3)),
+        notes: 'Cancelled due to duplicate fulfillment.',
       ),
     ];
   }

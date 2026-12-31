@@ -16,6 +16,36 @@ abstract final class DonoraConstants {
   static const String storageKeyDonationRequests = 'donora_donation_requests_v1';
   static const String storageKeyConnections = 'donora_connections_v1';
   static const String storageKeyMessages = 'donora_chat_messages_v1';
+  static const String storageKeyTrackings = 'donora_trackings_v1';
+}
+
+enum TrackingStatus {
+  pending('Pending', Color(0xFFD97706), Icons.schedule_outlined),
+  accepted('Accepted', Color(0xFF2C6E9B), Icons.thumb_up_outlined),
+  inProgress('In Progress', Color(0xFF6B5B95), Icons.local_shipping_outlined),
+  completed('Completed', Color(0xFF1F8A5B), Icons.check_circle_outline),
+  cancelled('Cancelled', Color(0xFFC04B56), Icons.cancel_outlined);
+
+  const TrackingStatus(this.label, this.color, this.icon);
+
+  final String label;
+  final Color color;
+  final IconData icon;
+
+  double get progress => switch (this) {
+        TrackingStatus.pending => 0.2,
+        TrackingStatus.accepted => 0.45,
+        TrackingStatus.inProgress => 0.75,
+        TrackingStatus.completed => 1.0,
+        TrackingStatus.cancelled => 0.0,
+      };
+
+  static TrackingStatus fromName(String? value) {
+    return TrackingStatus.values.firstWhere(
+      (item) => item.name == value,
+      orElse: () => TrackingStatus.pending,
+    );
+  }
 }
 
 enum ConnectionStatus {

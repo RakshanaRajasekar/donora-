@@ -6,6 +6,7 @@ import '../models/campaign.dart';
 import '../models/donation.dart';
 import '../models/chat_message.dart';
 import '../models/donation_connection.dart';
+import '../models/donation_tracking.dart';
 import '../models/donation_post.dart';
 import '../models/donation_request.dart';
 import '../models/donor.dart';
@@ -46,6 +47,7 @@ class DonoraStore extends ChangeNotifier {
   List<DonationRequest> _donationRequests = [];
   List<DonationConnection> _connections = [];
   List<ChatMessage> _messages = [];
+  List<DonationTracking> _trackings = [];
   AppSettings _settings = const AppSettings();
   bool _initialized = false;
   bool _isLoading = false;
@@ -100,6 +102,12 @@ class DonoraStore extends ChangeNotifier {
     return List.unmodifiable(list);
   }
 
+  List<DonationTracking> get trackings {
+    final copy = List<DonationTracking>.from(_trackings);
+    copy.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return List.unmodifiable(copy);
+  }
+
   Map<String, Donor> get donorsById => {
         for (final donor in _donors) donor.id: donor,
       };
@@ -130,6 +138,9 @@ class DonoraStore extends ChangeNotifier {
       _messages = snapshot.hasStoredMessages
           ? snapshot.messages
           : SeedData.chatMessages();
+      _trackings = snapshot.hasStoredTrackings
+          ? snapshot.trackings
+          : SeedData.trackings();
       _settings = snapshot.settings;
       if (!snapshot.hasStoredPosts) {
         await _storage.saveDonationPosts(_donationPosts);
@@ -143,6 +154,9 @@ class DonoraStore extends ChangeNotifier {
       if (!snapshot.hasStoredMessages) {
         await _storage.saveMessages(_messages);
       }
+      if (!snapshot.hasStoredTrackings) {
+        await _storage.saveTrackings(_trackings);
+      }
     } else {
       _donors = SeedData.donors();
       _campaigns = SeedData.campaigns();
@@ -151,6 +165,7 @@ class DonoraStore extends ChangeNotifier {
       _donationRequests = SeedData.donationRequests();
       _connections = SeedData.connections();
       _messages = SeedData.chatMessages();
+      _trackings = SeedData.trackings();
       _settings = snapshot.settings;
       await _storage.saveAll(
         donors: _donors,
@@ -160,6 +175,7 @@ class DonoraStore extends ChangeNotifier {
         donationRequests: _donationRequests,
         connections: _connections,
         messages: _messages,
+        trackings: _trackings,
         settings: _settings,
       );
     }
@@ -694,6 +710,25 @@ class DonoraStore extends ChangeNotifier {
     notifyListeners();
     await _storage.saveMessages(_messages);
     return msg;
+  }
+
+  Future<void> updateTrackingStatus(
+    String trackingId,
+    TrackingStatus status, {
+    String? notes,
+  }) async {
+    _trackings = [
+      for (final t in _trackings)
+        t.id == trackingId
+            ? t.copyWith(
+                status: status,
+                updatedAt: DateTime.now(),
+                notes: notes ?? t.notes,
+              )
+            : t,
+    ];
+    notifyListeners();
+    await _storage.saveTrackings(_trackings);
   }
 
   Future<void> updateSettings(AppSettings updated) async {

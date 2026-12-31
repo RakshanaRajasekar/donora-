@@ -8,6 +8,7 @@ import '../models/campaign.dart';
 import '../models/donation.dart';
 import '../models/chat_message.dart';
 import '../models/donation_connection.dart';
+import '../models/donation_tracking.dart';
 import '../models/donation_post.dart';
 import '../models/donation_request.dart';
 import '../models/donor.dart';
@@ -21,12 +22,14 @@ class StorageSnapshot {
     required this.donationRequests,
     required this.connections,
     required this.messages,
+    required this.trackings,
     required this.settings,
     required this.hasStoredData,
     required this.hasStoredPosts,
     required this.hasStoredRequests,
     required this.hasStoredConnections,
     required this.hasStoredMessages,
+    required this.hasStoredTrackings,
   });
 
   final List<Donor> donors;
@@ -36,12 +39,14 @@ class StorageSnapshot {
   final List<DonationRequest> donationRequests;
   final List<DonationConnection> connections;
   final List<ChatMessage> messages;
+  final List<DonationTracking> trackings;
   final AppSettings settings;
   final bool hasStoredData;
   final bool hasStoredPosts;
   final bool hasStoredRequests;
   final bool hasStoredConnections;
   final bool hasStoredMessages;
+  final bool hasStoredTrackings;
 }
 
 class StorageService {
@@ -85,6 +90,12 @@ class StorageService {
       prefs.getString(DonoraConstants.storageKeyMessages),
       ChatMessage.fromJson,
     );
+    final hasTrackings =
+        prefs.containsKey(DonoraConstants.storageKeyTrackings);
+    final trackings = _decodeList(
+      prefs.getString(DonoraConstants.storageKeyTrackings),
+      DonationTracking.fromJson,
+    );
     final settings = _decodeSettings(prefs.getString(DonoraConstants.storageKeySettings));
 
     return StorageSnapshot(
@@ -95,12 +106,14 @@ class StorageService {
       donationRequests: donationRequests,
       connections: connections,
       messages: messages,
+      trackings: trackings,
       settings: settings,
       hasStoredData: hasAny,
       hasStoredPosts: hasPosts,
       hasStoredRequests: hasRequests,
       hasStoredConnections: hasConnections,
       hasStoredMessages: hasMessages,
+      hasStoredTrackings: hasTrackings,
     );
   }
 
@@ -146,6 +159,12 @@ class StorageService {
     await prefs.setString(DonoraConstants.storageKeyMessages, payload);
   }
 
+  Future<void> saveTrackings(List<DonationTracking> trackings) async {
+    final prefs = await SharedPreferences.getInstance();
+    final payload = jsonEncode(trackings.map((t) => t.toJson()).toList());
+    await prefs.setString(DonoraConstants.storageKeyTrackings, payload);
+  }
+
   Future<void> saveSettings(AppSettings settings) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(DonoraConstants.storageKeySettings, jsonEncode(settings.toJson()));
@@ -159,6 +178,7 @@ class StorageService {
     List<DonationRequest>? donationRequests,
     List<DonationConnection>? connections,
     List<ChatMessage>? messages,
+    List<DonationTracking>? trackings,
     required AppSettings settings,
   }) async {
     await Future.wait([
@@ -169,6 +189,7 @@ class StorageService {
       if (donationRequests != null) saveDonationRequests(donationRequests),
       if (connections != null) saveConnections(connections),
       if (messages != null) saveMessages(messages),
+      if (trackings != null) saveTrackings(trackings),
       saveSettings(settings),
     ]);
   }

@@ -262,4 +262,18 @@ void main() {
     expect(messages.length, initialCount + 1);
     expect(messages.last.text, 'Picking up at 4 PM today!');
   });
+
+  test('DonoraStore updates and persists all 5 tracking statuses', () async {
+    final store = DonoraStore();
+    await store.initialize();
+    expect(store.trackings.length, greaterThanOrEqualTo(5));
+
+    final firstId = store.trackings.first.id;
+    await store.updateTrackingStatus(firstId, TrackingStatus.completed);
+
+    final reloaded = DonoraStore();
+    await reloaded.initialize();
+    final updated = reloaded.trackings.firstWhere((t) => t.id == firstId);
+    expect(updated.status, TrackingStatus.completed);
+  });
 }

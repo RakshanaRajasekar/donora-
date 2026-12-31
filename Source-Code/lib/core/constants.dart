@@ -18,6 +18,7 @@ abstract final class DonoraConstants {
   static const String storageKeyMessages = 'donora_chat_messages_v1';
   static const String storageKeyTrackings = 'donora_trackings_v1';
   static const String storageKeyNotifications = 'donora_notifications_v1';
+  static const String storageKeyCommunityActivities = 'donora_community_activities_v1';
 }
 
 enum NotificationType {

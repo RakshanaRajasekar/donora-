@@ -6,6 +6,7 @@ import '../../providers/donora_store.dart';
 import '../../routes/app_routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/campaign_card.dart';
+import '../../widgets/donate_connect_logo.dart';
 import '../../widgets/donation_tile.dart';
 import '../../widgets/monthly_trend_chart.dart';
 import '../../widgets/progress_bar.dart';
@@ -48,18 +49,9 @@ class DashboardScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [colors.primary, AppTheme.accentSlate],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(Icons.volunteer_activism, color: Colors.white, size: 22),
+              const DonateConnectLogo(
+                size: 44,
+                showGlow: false,
               ),
               const SizedBox(width: 12),
               Expanded(

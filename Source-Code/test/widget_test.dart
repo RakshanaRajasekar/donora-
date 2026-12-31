@@ -126,7 +126,15 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Theme Mode'), findsOneWidget);
+    expect(find.text('Project Details'), findsOneWidget);
     expect(find.text('How Donora Works'), findsOneWidget);
     expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
+
+    await tester.tap(find.text('Project Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Domain'), findsOneWidget);
+    expect(find.text('Problem Description & Solution'), findsOneWidget);
+    expect(find.text('Application Outcome & Use'), findsOneWidget);
+    expect(find.text('Amount Paid'), findsOneWidget);
   });
 }

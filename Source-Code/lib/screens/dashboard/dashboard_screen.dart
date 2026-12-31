@@ -17,6 +17,7 @@ import '../campaigns/campaign_detail_screen.dart';
 import '../campaigns/campaign_form_screen.dart';
 import '../donations/donation_detail_screen.dart';
 import '../donations/donation_form_screen.dart';
+import '../project/project_details_screen.dart';
 import '../settings/settings_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -142,6 +143,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ],
                 ),
+              ),
+              IconButton(
+                tooltip: 'Project Details',
+                onPressed: () => AppRoutes.push(
+                  context,
+                  ProjectDetailsScreen(store: store),
+                ),
+                icon: const Icon(Icons.info_outline_rounded),
               ),
               IconButton(
                 tooltip: 'Settings',
